@@ -1043,7 +1043,7 @@ uint8 AuthSocket::getEligibleRealmCount(uint8 accountSecurityLevel)
 {
     uint8 size = 0;
     for (const auto& i : sRealmList)
-        if (i.second.allowedSecurityLevel <= accountSecurityLevel)
+        if (accountSecurityLevel || i.second.allowedSecurityLevel == 0)
             size++;
 
     return size;
