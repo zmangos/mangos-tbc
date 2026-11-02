@@ -416,7 +416,19 @@ bool WorldSocket::HandleAuthSession(WorldPacket& recvPacket)
     else
         expansion = std::min(playerAddonLevel, currentServerExpansion);
 
-    K.SetHexStr(fields[2].GetString());
+    // validate full size
+    std::string sessionKeyStr = fields[2].GetString();
+    if (sessionKeyStr.size() != 80)
+    {
+        WorldPacket packet(SMSG_AUTH_RESPONSE, 1);
+        packet << uint8(AUTH_FAILED);
+        SendPacket(packet);
+
+        sLog.outError("WorldSocket::HandleAuthSession: Sent Auth Response (invalid session key for account %s).", safe_account.c_str());
+        return false;
+    }
+
+    K.SetHexStr(sessionKeyStr.c_str());
 
     time_t mutetime = time_t (fields[8].GetUInt64());
 
