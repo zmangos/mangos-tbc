@@ -33,6 +33,8 @@
 #include "Auth/SRP6.h"
 #include "Util/CommonDefines.h"
 
+#include <algorithm>
+#include <cctype>
 #include <ctime>
 #include <memory>
 #include <utility>
@@ -184,6 +186,9 @@ typedef struct AuthHandler
 } AuthHandler;
 
 std::array<uint8, 16> VersionChallenge = { { 0xBA, 0xA3, 0x1E, 0x99, 0xA0, 0x0B, 0x21, 0x57, 0xFC, 0x37, 0x3F, 0xB3, 0x69, 0xCD, 0xD2, 0xF1 } };
+
+static const std::vector<uint8>& GetFakeAccountSecret();   // defined with BuildLogonChallengeSuccess, used by _HandleLogonChallenge
+static std::vector<uint8> ExpandFakeSecret(const std::vector<uint8>& secret, const std::string& login, const char* tag, bool matchSaltShape);
 const char logonProofUnknownAccount[4] = { CMD_AUTH_LOGON_PROOF, AUTH_LOGON_FAILED_UNKNOWN_ACCOUNT, 0, 0 };
 const char logonProofUnknownAccountVanilla[2] = { CMD_AUTH_LOGON_PROOF, AUTH_LOGON_FAILED_UNKNOWN_ACCOUNT };
 const char logonProofVersionInvalid[2] = { CMD_AUTH_LOGON_PROOF, AUTH_LOGON_FAILED_VERSION_INVALID };
@@ -499,67 +504,31 @@ bool AuthSocket::_HandleLogonChallenge()
                         else
                         {
                             DEBUG_LOG("database authentication values: v='%s' s='%s'", databaseV.c_str(), databaseS.c_str());
-
-                            BigNumber s;
-                            s.SetHexStr(databaseS.c_str());
-
-                            self->srp.CalculateHostPublicEphemeral();
-
-                            ///- Fill the response packet with the result
-                            *pkt << uint8(AUTH_LOGON_SUCCESS);
-
-                            // B may be calculated < 32B so we force minimal length to 32B
-                            pkt->append(self->srp.GetHostPublicEphemeral().AsByteArray(32));      // 32 bytes
-                            *pkt << uint8(1);
-                            pkt->append(self->srp.GetGeneratorModulo().AsByteArray());
-                            *pkt << uint8(32);
-                            pkt->append(self->srp.GetPrime().AsByteArray(32));
-                            pkt->append(s.AsByteArray(32));// 32 bytes
-                            pkt->append(VersionChallenge.data(), VersionChallenge.size());
-                            uint8 securityFlags = 0;
-
-                            self->_token = fields[6].GetCppString();
-                            if (!self->_token.empty() && self->_build >= 8606) // authenticator was added in 2.4.3
-                                securityFlags = SECURITY_FLAG_AUTHENTICATOR;
-
-                            if (!self->_token.empty() && self->_build <= 6141)
-                                securityFlags = SECURITY_FLAG_PIN;
-
-                            *pkt << uint8(securityFlags);                    // security flags (0x0...0x04)
-
-                            if (securityFlags & SECURITY_FLAG_PIN)          // PIN input
-                            {
-                                uint32 gridSeedPkt = self->m_gridSeed = static_cast<uint32>(0);
-                                EndianConvert(gridSeedPkt);
-                                self->m_serverSecuritySalt.SetRand(16 * 8); // 16 bytes random
-                                self->m_promptPin = true;
-
-                                *pkt << gridSeedPkt;
-                                pkt->append(self->m_serverSecuritySalt.AsByteArray(16).data(), 16);
-                            }
-
-                            if (securityFlags & SECURITY_FLAG_UNK)          // Matrix input
-                            {
-                                *pkt << uint8(0);
-                                *pkt << uint8(0);
-                                *pkt << uint8(0);
-                                *pkt << uint8(0);
-                                *pkt << uint64(0);
-                            }
-
-                            if (securityFlags & SECURITY_FLAG_AUTHENTICATOR)    // Authenticator input
-                                *pkt << uint8(1);
-
-                            uint8 secLevel = fields[3].GetUInt8();
-                            self->_accountSecurityLevel = secLevel <= SEC_ADMINISTRATOR ? AccountTypes(secLevel) : SEC_ADMINISTRATOR;
-
-                            ///- All good, await client's proof
-                            self->_status = STATUS_LOGON_PROOF;
+                            self->BuildLogonChallengeSuccess(*pkt, databaseV.c_str(), databaseS.c_str(), fields[3].GetUInt8(), fields[6].GetCppString());
                         }
                     }
                 }
-                else                                                // no account
-                    *pkt << uint8(AUTH_LOGON_FAILED_UNKNOWN_ACCOUNT);
+                else
+                {
+                    // Unknown account: send fake data
+                    std::string foldedLogin = self->_login;
+                    std::transform(foldedLogin.begin(), foldedLogin.end(), foldedLogin.begin(),
+                        [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+
+                    std::vector<uint8> vBytes = ExpandFakeSecret(GetFakeAccountSecret(), foldedLogin, "v", false);
+                    BigNumber fakeV;
+                    fakeV.SetBinary(vBytes.data(), vBytes.size());
+
+                    std::vector<uint8> sBytes = ExpandFakeSecret(GetFakeAccountSecret(), foldedLogin, "s", true);
+                    BigNumber fakeS;
+                    fakeS.SetBinary(sBytes.data(), sBytes.size());
+
+                    const char* v_hex = fakeV.AsHexStr();
+                    const char* s_hex = fakeS.AsHexStr();
+                    self->BuildLogonChallengeSuccess(*pkt, v_hex, s_hex, 0, "");
+                    OPENSSL_free((void*)v_hex);
+                    OPENSSL_free((void*)s_hex);
+                }
             }
 
             self->Write((const char*)pkt->contents(), pkt->size(), [self, pkt](const boost::system::error_code& /*error*/, std::size_t /*written*/) {});
@@ -1167,6 +1136,102 @@ bool AuthSocket::VerifyPinData(uint32 pin, const sAuthLogonPinData_C& clientData
     hash.SetBinary(sha.GetDigest(), sha.GetLength());
 
     return !memcmp(hash.AsDecStr(), clientHash.AsDecStr(), 20);
+}
+
+// A random secret, generated once per realmd process
+static const std::vector<uint8>& GetFakeAccountSecret()
+{
+    static const std::vector<uint8> secret = []
+    {
+        BigNumber r;
+        r.SetRand(20 * 8);
+        return r.AsByteArray();
+    }();
+    return secret;
+}
+
+static std::vector<uint8> ExpandFakeSecret(const std::vector<uint8>& secret, const std::string& login, const char* tag, bool matchSaltShape)
+{
+    std::vector<uint8> out;
+    for (uint8 counter = 0; out.size() < 32; ++counter)
+    {
+        Sha1Hash h;
+        h.Initialize();
+        h.UpdateData(secret);
+        h.UpdateData(login);
+        h.UpdateData(std::string(tag));
+        h.UpdateData(&counter, 1);
+        h.Finalize();
+        out.insert(out.end(), h.GetDigest(), h.GetDigest() + Sha1Hash::GetLength());
+    }
+    out.resize(32);
+
+    if (matchSaltShape)
+    {
+        out[31] |= 0x80;        // full 256-bit width, like every real salt
+        out[0]  |= 0x01;        // always odd, like every real salt
+    }
+    return out;
+}
+
+void AuthSocket::BuildLogonChallengeSuccess(ByteBuffer& pkt, const char* v_hex, const char* s_hex, uint8 secLevel, const std::string& token)
+{
+    srp.SetVerifier(v_hex);
+    srp.SetSalt(s_hex);
+
+    BigNumber s;
+    s.SetHexStr(s_hex);
+
+    srp.CalculateHostPublicEphemeral();
+
+    pkt << uint8(AUTH_LOGON_SUCCESS);
+
+    // B may be calculated < 32B so we force minimal length to 32B
+    pkt.append(srp.GetHostPublicEphemeral().AsByteArray(32));      // 32 bytes
+    pkt << uint8(1);
+    pkt.append(srp.GetGeneratorModulo().AsByteArray());
+    pkt << uint8(32);
+    pkt.append(srp.GetPrime().AsByteArray(32));
+    pkt.append(s.AsByteArray(32));// 32 bytes
+    pkt.append(VersionChallenge.data(), VersionChallenge.size());
+    uint8 securityFlags = 0;
+
+    _token = token;
+    if (!_token.empty() && _build >= 8606) // authenticator was added in 2.4.3
+        securityFlags = SECURITY_FLAG_AUTHENTICATOR;
+
+    if (!_token.empty() && _build <= 6141)
+        securityFlags = SECURITY_FLAG_PIN;
+
+    pkt << uint8(securityFlags);                    // security flags (0x0...0x04)
+
+    if (securityFlags & SECURITY_FLAG_PIN)          // PIN input
+    {
+        uint32 gridSeedPkt = m_gridSeed = static_cast<uint32>(0);
+        EndianConvert(gridSeedPkt);
+        m_serverSecuritySalt.SetRand(16 * 8); // 16 bytes random
+        m_promptPin = true;
+
+        pkt << gridSeedPkt;
+        pkt.append(m_serverSecuritySalt.AsByteArray(16).data(), 16);
+    }
+
+    if (securityFlags & SECURITY_FLAG_UNK)          // Matrix input
+    {
+        pkt << uint8(0);
+        pkt << uint8(0);
+        pkt << uint8(0);
+        pkt << uint8(0);
+        pkt << uint64(0);
+    }
+
+    if (securityFlags & SECURITY_FLAG_AUTHENTICATOR)    // Authenticator input
+        pkt << uint8(1);
+
+    _accountSecurityLevel = secLevel <= SEC_ADMINISTRATOR ? AccountTypes(secLevel) : SEC_ADMINISTRATOR;
+
+    ///- All good, await client's proof
+    _status = STATUS_LOGON_PROOF;
 }
 
 void AuthSocket::verifyVersionAndFinalizeAuthentication(std::shared_ptr<sAuthLogonProof_C> lp)
