@@ -19,9 +19,12 @@
 #include "Auth/HMACSHA1.h"
 #include "BigNumber.h"
 
+#include <algorithm>
+
 HMACSHA1::HMACSHA1(uint32 len, uint8 const* seed)
 {
-    memcpy(&m_key, seed, len);
+    // make sure overflow using longer seed not possible
+    memcpy(m_key, seed, std::min<uint32>(len, SEED_KEY_SIZE));
     m_mac = EVP_MAC_fetch(nullptr, "HMAC", nullptr);
     m_ctx = EVP_MAC_CTX_new(m_mac);
 
@@ -29,7 +32,7 @@ HMACSHA1::HMACSHA1(uint32 len, uint8 const* seed)
     params[0] = OSSL_PARAM_construct_utf8_string("digest", const_cast<char*>("SHA1"), 0);
     params[1] = OSSL_PARAM_construct_end();
 
-    EVP_MAC_init(m_ctx, m_key, len, params);
+    EVP_MAC_init(m_ctx, seed, len, params);
 }
 
 HMACSHA1::HMACSHA1(uint32 len, uint8 const* seed, bool) // to get over the default constructor
