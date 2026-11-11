@@ -229,7 +229,9 @@ void CreatureAI::HandleAssistanceCall(Unit* sender, Unit* invoker)
         return;
     if (m_creature->CanAssistInCombatAgainst(sender, invoker) && m_creature->CanJoinInAttacking(invoker) && invoker->IsVisibleForOrDetect(m_creature, m_creature, false) && !m_creature->GetNoCallAssistance())
     {
-        m_creature->SetNoCallAssistance(true);
+        FactionTemplateEntry const* factionTemplate = m_creature->GetFactionTemplateEntry();
+        if (!factionTemplate || factionTemplate->IsFleeFromCallForHelp() || factionTemplate->IsRespondToCallForHelp())
+            m_creature->SetNoCallAssistance(true);
         OnCallForHelp(invoker);
     }
 }
