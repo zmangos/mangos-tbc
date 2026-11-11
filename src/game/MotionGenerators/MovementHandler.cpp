@@ -162,6 +162,15 @@ void WorldSession::HandleMoveWorldportAckOpcode()
         if (GenericTransport* transport = map->GetTransport(GetPlayer()->m_teleportTransport))
             if (transport->GetMapId() == loc.mapid)
                 found = true;
+
+        // transport left the destination map before player arrival
+        if (!found && !GetPlayer()->GetTransport() && old_loc.mapid != loc.mapid)
+        {
+            GetPlayer()->m_teleportTransport = ObjectGuid();
+            GetPlayer()->m_movementInfo.ClearTransportData();
+            returnHomeFunc();
+            return;
+        }
     }
     else
         GetPlayer()->Relocate(loc.coord_x, loc.coord_y, loc.coord_z, loc.orientation);
