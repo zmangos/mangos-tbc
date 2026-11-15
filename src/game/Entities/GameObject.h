@@ -622,6 +622,22 @@ struct GameObjectInfo
         }
     }
 
+    bool IsRefillableGo() const
+    {
+        switch (type)
+        {
+            case GAMEOBJECT_TYPE_CHEST:
+            {
+                uint32 go_min = chest.minSuccessOpens;
+                uint32 go_max = chest.maxSuccessOpens;
+                if (go_min != 0 && go_max > go_min)
+                    return true;
+                break;
+            }
+        }
+        return false;
+    }
+
     HighGuid GetHighGuid() const
     {
         return type == GAMEOBJECT_TYPE_TRANSPORT ? HIGHGUID_TRANSPORT : HIGHGUID_GAMEOBJECT;
