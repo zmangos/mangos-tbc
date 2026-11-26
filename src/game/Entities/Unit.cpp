@@ -12270,6 +12270,7 @@ void Unit::Uncharm(Unit* charmed, uint32 /*spellId*/)
 
         const bool panic = charmed->IsInPanic(), fleeing = charmed->IsFleeing(), confused = charmed->IsConfused();
 
+        charmed->InterruptMoving();
         charmed->GetMotionMaster()->Clear(false, true);
         charmed->GetMotionMaster()->MoveIdle();
 
