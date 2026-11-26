@@ -4583,7 +4583,16 @@ bool Spell::DoSummonWild(CreatureSummonPositions& list, SummonPropertiesEntry co
             if (prop->Group == SUMMON_PROP_GROUP_FRIENDLY && summonInvoker) // for example 54359
             {
                 if (summonInvoker->IsPlayerControlled())
+                {
                     summon->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PLAYER_CONTROLLED);
+                }
+
+                if (m_spellInfo->HasAttribute(SPELL_ATTR_EX3_ONLY_BATTLEGROUNDS))
+                {
+                    summon->SetPvP(summonInvoker->IsPvP());
+                    summon->SetPvPFreeForAll(summonInvoker->IsPvPFreeForAll());
+                    summon->SetPvPSanctuary(summonInvoker->IsPvPSanctuary());
+                }
 
                 summon->setFaction(summonInvoker->GetFaction());
                 summon->SetOwnerGuid(summonInvoker->GetObjectGuid());
