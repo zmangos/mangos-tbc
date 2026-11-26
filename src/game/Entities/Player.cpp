@@ -3263,6 +3263,9 @@ void Player::UpdateNextMailTimeAndUnreads()
     unReadMails = 0;
     for (PlayerMails::iterator itr = m_mail.begin(); itr != m_mail.end(); ++itr)
     {
+        if ((*itr)->state == MAIL_STATE_DELETED)
+            continue;
+
         if ((*itr)->deliver_time > cTime)
         {
             if (!m_nextMailDelivereTime || m_nextMailDelivereTime > (*itr)->deliver_time)
