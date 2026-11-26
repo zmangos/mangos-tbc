@@ -529,6 +529,9 @@ bool Creature::InitEntry(uint32 Entry, CreatureData const* data /*=nullptr*/, Ga
 
 bool Creature::UpdateEntry(uint32 Entry, const CreatureData* data /*=nullptr*/, GameEventCreatureData const* eventData /*=nullptr*/, bool preserveHPAndPower /*=true*/)
 {
+    // the immunity set belongs to the current template
+    ClearImmunitiesSet();
+
     if (!InitEntry(Entry, data, eventData))
         return false;
 
@@ -616,8 +619,8 @@ bool Creature::UpdateEntry(uint32 Entry, const CreatureData* data /*=nullptr*/, 
     m_isInvisible = (GetCreatureInfo()->ExtraFlags & CREATURE_EXTRA_FLAG_INVISIBLE) != 0;
     m_ignoreMMAP = (GetCreatureInfo()->ExtraFlags & CREATURE_EXTRA_FLAG_MMAP_FORCE_DISABLE) != 0;
     m_countSpawns = (GetCreatureInfo()->ExtraFlags & CREATURE_EXTRA_FLAG_COUNT_SPAWNS) != 0;
-    if (IsWorldBoss())
-        ApplySpellImmune(nullptr, IMMUNITY_STATE, SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE, true);
+    // TODO: Add vindication immunity to DB
+    ApplySpellImmune(nullptr, IMMUNITY_STATE, SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE, IsWorldBoss());
 
     SetCanModifyStats(true);
     UpdateAllStats();
@@ -638,14 +641,17 @@ bool Creature::UpdateEntry(uint32 Entry, const CreatureData* data /*=nullptr*/, 
     else // legacy compatibility
         SetSpellList(Entry * 100 + 0);
     UpdateImmunitiesSet(0);
-    if (IsCritter()) // meant to be also settable per creature immunity set
-        SetChainImmune(true);
 
     if ((CreatureImmunityFlags(GetCreatureInfo()->ImmunityFlags) & CreatureImmunityFlags::AREA_EFFECT_IMMUNE) != CreatureImmunityFlags(0))
         SetAOEImmune(true);
+    else
+        SetAOEImmune(false);
 
-    if ((CreatureImmunityFlags(GetCreatureInfo()->ImmunityFlags) & CreatureImmunityFlags::CHAIN_EFFECT_IMMUNE) != CreatureImmunityFlags(0))
+    if (IsCritter() || // TODO: Add chain effect immune to critters in DB
+        (CreatureImmunityFlags(GetCreatureInfo()->ImmunityFlags) & CreatureImmunityFlags::CHAIN_EFFECT_IMMUNE) != CreatureImmunityFlags(0))
         SetChainImmune(true);
+    else
+        SetChainImmune(false);
 
     // if eventData set then event active and need apply spell_start
     if (eventData)
@@ -2565,16 +2571,26 @@ void Creature::UpdateImmunitiesSet(uint32 immunitySet)
     if (!set)
         return;
 
-    if (auto oldSet = sObjectMgr.GetCreatureImmunitySet(GetCreatureInfo()->Entry, m_immunitySet))
-    {
-        for (auto& data : *oldSet)
-            ApplySpellImmune(nullptr, data.type, data.value, false);
-    }
+    ClearImmunitiesSet();
 
     for (auto& data : *set)
         ApplySpellImmune(nullptr, data.type, data.value, true);
 
     m_immunitySet = immunitySet;
+}
+
+void Creature::ClearImmunitiesSet()
+{
+    if (m_immunitySet == UINT32_MAX)
+        return;
+
+    if (auto set = sObjectMgr.GetCreatureImmunitySet(GetCreatureInfo()->Entry, m_immunitySet))
+    {
+        for (auto& data : *set)
+            ApplySpellImmune(nullptr, data.type, data.value, false);
+    }
+
+    m_immunitySet = UINT32_MAX;
 }
 
 time_t Creature::GetRespawnTimeEx() const
