@@ -580,7 +580,8 @@ void CreatureGroup::TriggerLinkingEvent(uint32 event, Unit* target)
 
                 m_evading = true;
 
-                for (auto& data : m_objects)
+                auto objects = m_objects; // avoid side effects during loop
+                for (auto& data : objects)
                 {
                     uint32 dbGuid = data.first;
                     if (Creature* creature = m_map.GetCreature(dbGuid))
