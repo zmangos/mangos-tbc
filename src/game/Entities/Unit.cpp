@@ -9973,6 +9973,7 @@ void Unit::RemoveFromWorld()
             pet->Unsummon(PET_SAVE_AS_DELETED, this);
         }
         RemoveMiniPet();
+        m_summonsForOnDeathDespawn.clear();
         RemoveAllGameObjects();
         RemoveAllDynObjects();
         GetViewPoint().Event_RemovedFromWorld();
