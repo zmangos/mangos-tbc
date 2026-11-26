@@ -271,6 +271,13 @@ void MailDraft::SendMailTo(MailReceiver const& receiver, MailSender const& sende
 {
     Player* pReceiver = receiver.GetPlayer();               // can be nullptr
 
+    if (!pReceiver)
+    {
+        pReceiver = sObjectMgr.GetPlayer(receiver.GetPlayerGuid(), false);
+        if (pReceiver && !pReceiver->IsInWorld() && m_mailTemplateItemsNeed)
+            pReceiver = nullptr;
+    }
+
     uint32 pReceiverAccount = 0;
     if (!pReceiver)
         pReceiverAccount = sObjectMgr.GetPlayerAccountIdByGUID(receiver.GetPlayerGuid());
