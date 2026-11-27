@@ -2205,6 +2205,8 @@ class Player : public Unit
         GroupReference& GetOriginalGroupRef() { return m_originalGroup; }
         uint8 GetOriginalSubGroup() const { return m_originalGroup.getSubGroup(); }
         void SetOriginalGroup(Group* group, int8 subgroup = -1);
+        bool IsGroupListPending() const { return m_groupListPending; }
+        void SetGroupListPending(bool pending) { m_groupListPending = pending; }
 
         GridReference<Player>& GetGridRef() { return m_gridRef; }
         MapReference& GetMapRef() { return m_mapRef; }
@@ -2502,6 +2504,7 @@ class Player : public Unit
         GroupReference m_originalGroup;
         Group* m_groupInvite;
         uint32 m_groupUpdateMask;
+        bool m_groupListPending;
 
         // Player summoning
         time_t m_summon_expire;

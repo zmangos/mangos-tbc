@@ -261,6 +261,15 @@ void WorldSession::HandleMoveWorldportAckOpcode()
         // notify group after successful teleport
         if (player->GetGroup())
             player->SetGroupUpdateFlag(GROUP_UPDATE_FULL);
+
+        // send update if joined mid teleport
+        if (player->IsGroupListPending())
+        {
+            player->SetGroupListPending(false);
+            if (Group* group = player->GetGroup())
+                if (!group->IsBattleGroup())
+                    group->SendUpdate();
+        }
     };
     if (found)
         lambda(map);
