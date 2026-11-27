@@ -5368,7 +5368,9 @@ SpellCastResult Spell::CheckCast(bool strict)
                                 return SPELL_FAILED_CANT_CAST_ON_TAPPED;
 
                     // Do not allow player initiated/targeted spells to complete which are targeting units that are invisible to the caster since the time of cast start
-                    if (!m_trueCaster->IsGameObject() && (m_clientCast || target->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PLAYER_CONTROLLED)) && !IsPositiveEffectMask(m_spellInfo, affectedMask, m_trueCaster, target) && !target->IsVisibleForOrDetect(m_caster, m_trueCaster, false, false, true, false, m_spellInfo->HasAttribute(SPELL_ATTR_EX6_IGNORE_PHASE_SHIFT)))
+                    if (!m_trueCaster->IsGameObject() && (m_clientCast || target->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PLAYER_CONTROLLED)) &&
+                        !IsPositiveEffectMask(m_spellInfo, affectedMask, m_trueCaster, target) &&
+                        !target->IsVisibleForOrDetect(m_caster, m_trueCaster, false, false, false, false, m_spellInfo->HasAttribute(SPELL_ATTR_EX6_IGNORE_PHASE_SHIFT)))
                         return SPELL_FAILED_BAD_TARGETS;
                 }
 
