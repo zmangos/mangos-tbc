@@ -1043,6 +1043,15 @@ struct SummonPedestalNpc : public SpellScript
     }
 };
 
+// 32764 - Summon Charming Totem
+struct SummonCharmingTotem : public SpellScript
+{
+    void OnSummon(Spell* spell, Creature* summon) const override
+    {
+        summon->SelectLevel(spell->GetCaster()->GetLevel());
+    }
+};
+
 void AddSC_spell_scripts()
 {
     RegisterSpellScript<CastFishingNet>("spell_cast_fishing_net");
@@ -1097,4 +1106,5 @@ void AddSC_spell_scripts()
     RegisterSpellScript<InvisibleForAlive>("spell_shroud_of_death");
     RegisterSpellScript<SummonWaterElemental>("spell_summon_water_elemental");
     RegisterSpellScript<SummonPedestalNpc>("spell_summon_pedestal_npc");
+    RegisterSpellScript<SummonCharmingTotem>("spell_summon_charming_totem");
 }
