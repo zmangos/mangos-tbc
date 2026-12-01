@@ -2023,6 +2023,10 @@ void Creature::SetDeathState(DeathState s)
 
         Unit::SetDeathState(ALIVE);
 
+        // must be done before ResetEntry
+        if (GetTemporaryFactionFlags() & TEMPFACTION_RESTORE_RESPAWN)
+            ClearTemporaryFaction();
+
         SetWalk(true, true);
         ResetEntry(true);
 
@@ -2034,8 +2038,6 @@ void Creature::SetDeathState(DeathState s)
             SetLootRecipient(GetCreator());
         else
             SetLootRecipient(nullptr);
-        if (GetTemporaryFactionFlags() & TEMPFACTION_RESTORE_RESPAWN)
-            ClearTemporaryFaction();
 
         SetMeleeDamageSchool(SpellSchools(GetCreatureInfo()->DamageSchool));
 
@@ -2044,9 +2046,6 @@ void Creature::SetDeathState(DeathState s)
         SetUInt32Value(UNIT_DYNAMIC_FLAGS, UNIT_DYNFLAG_NONE);
         LoadCreatureAddon(true);
 
-        // Flags after LoadCreatureAddon. Any spell in *addon
-        // will not be able to adjust these.
-        SetUInt32Value(UNIT_NPC_FLAGS, GetCreatureInfo()->NpcFlags);
         RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_SKINNABLE);
 
         i_motionMaster.Initialize();
