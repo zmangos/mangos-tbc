@@ -12019,7 +12019,10 @@ bool Unit::TakeCharmOf(Unit* charmed, uint32 spellId, bool advertised /*= true*/
 
     // Update charmed's client control status before altering flags
     if (Player* controllingClientPlayer = charmed->GetClientControlling())
+    {
         controllingClientPlayer->UpdateClientControl(charmed, false);
+        charmed->StopMoving(true);
+    }
 
     // stop attacking
     charmed->AttackStop(true, true);
