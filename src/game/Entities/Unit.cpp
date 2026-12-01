@@ -12380,8 +12380,8 @@ void Unit::Uncharm(Unit* charmed, uint32 /*spellId*/)
 
     if (player)
     {
-        // Player pet can be re-summoned here
-        if (advertised)
+        // check if effect ended before possess bar was given
+        if ((advertised || possess) && !HasCharm())
         {
             player->ResummonPetTemporaryUnSummonedIfAny();
 
