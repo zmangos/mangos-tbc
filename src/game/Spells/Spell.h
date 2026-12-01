@@ -512,6 +512,7 @@ class Spell
         SpellCastResult CheckRange(bool strict);
         SpellCastResult CheckPower(bool strict);
         SpellCastResult CheckCasterAuras(uint32& param1) const;
+        bool HasAuraToDispel(Unit const* target, SpellEffectIndex effIdx) const;
 
         bool CheckSpellCancelsAuraEffect(AuraType auraType, uint32& param1) const;
         bool CheckSpellCancelsCharm(uint32& param1) const;

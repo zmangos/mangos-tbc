@@ -5710,6 +5710,17 @@ SpellCastResult Spell::CheckCast(bool strict)
                 }
                 break;
             }
+            case SPELL_EFFECT_DISPEL:
+            {
+                Unit* target = m_targets.getUnitTarget();
+                if (!HasAuraToDispel(target, SpellEffectIndex(i)))
+                {
+                    SpellCastResult result = partialApplication(i);
+                    if (result != SPELL_CAST_OK)
+                        return SPELL_FAILED_NOTHING_TO_DISPEL;
+                }
+                break;
+            }
             case SPELL_EFFECT_DISTRACT:                     // All nearby enemies must not be in combat
             {
                 if (m_targets.m_targetMask & (TARGET_FLAG_DEST_LOCATION | TARGET_FLAG_SOURCE_LOCATION))
@@ -6527,6 +6538,19 @@ SpellCastResult Spell::CheckCast(bool strict)
 
     // all ok
     return OnCheckCast(strict);
+}
+
+bool Spell::HasAuraToDispel(Unit const* target, SpellEffectIndex effIdx) const
+{
+    Unit const* effectTarget = m_spellInfo->EffectImplicitTargetA[effIdx] == TARGET_UNIT_CASTER ? m_caster : target;
+    if (effectTarget == nullptr)
+        return false;
+
+    uint32 dispelMask = GetDispellMask(DispelType(m_spellInfo->EffectMiscValue[effIdx]));
+    for (auto const& holderPair : effectTarget->GetSpellAuraHolderMap())
+        if (holderPair.second->IsDispellableByMask(dispelMask, m_caster, m_spellInfo))
+            return true;
+    return false;
 }
 
 SpellCastResult Spell::CheckCasterAuras(uint32& param1) const
