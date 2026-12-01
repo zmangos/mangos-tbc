@@ -1993,6 +1993,8 @@ class Player : public Unit
             }
         }
 
+        void RemoveBattleGroundQueueIdForInstance(uint32 instanceId);
+
         void SetInviteForBattleGroundQueueType(BattleGroundQueueTypeId bgQueueTypeId, uint32 instanceId)
         {
             for (auto& i : m_bgBattleGroundQueueID)
