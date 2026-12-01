@@ -549,8 +549,13 @@ void WorldSession::HandleMoveNotActiveMoverOpcode(WorldPacket& recv_data)
         return;
     }
 
-    if (!_player->IsTaxiFlying())
-        _player->m_movementInfo = mi;
+    // preserve flags
+    uint32 stoppedFlags = MOVEFLAG_MASK_XY | MOVEFLAG_TURN_LEFT | MOVEFLAG_TURN_RIGHT | MOVEFLAG_PITCH_UP | MOVEFLAG_PITCH_DOWN |
+        MOVEFLAG_FALLING | MOVEFLAG_FALLINGFAR;
+    if (!_player->movespline->Finalized())
+        stoppedFlags &= ~uint32(MOVEFLAG_FORWARD);
+
+    _player->m_movementInfo.RemoveMovementFlag(MovementFlags(stoppedFlags));
 }
 
 void WorldSession::HandleMountSpecialAnimOpcode(WorldPacket& /*recvdata*/)
