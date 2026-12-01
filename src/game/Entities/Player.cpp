@@ -21710,6 +21710,9 @@ void Player::ResummonPetTemporaryUnSummonedIfAny()
     if (IsPetNeedBeTemporaryUnsummoned(nullptr))
         return;
 
+    if (!IsSelfMover() || HasCharm())
+        return;
+
     if (GetPetGuid())
         return;
 
