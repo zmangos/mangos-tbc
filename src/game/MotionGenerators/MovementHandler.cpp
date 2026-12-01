@@ -848,6 +848,10 @@ void WorldSession::HandleMoveTimeSkippedOpcode(WorldPacket& recv_data)
 
 bool WorldSession::ProcessMovementInfo(MovementInfo& movementInfo, Unit* mover, Player* plMover, WorldPacket& recv_data)
 {
+    // lost control of client before all packets arrived
+    if (_player->HasCharmer())
+        return false;
+
     if (plMover && plMover->IsBeingTeleported())
         return false;
 
