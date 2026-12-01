@@ -52,10 +52,6 @@ void AbstractRandomMovementGenerator::Finalize(Unit& owner)
 {
     owner.clearUnitState(i_stateActive | i_stateMotion);
 
-    // Client-controlled unit should have control restored
-    if (Player* controllingClientPlayer = owner.GetClientControlling())
-        controllingClientPlayer->UpdateClientControl(&owner, true);
-
     // Stop any previously dispatched splines no matter the source
     if (!owner.movespline->Finalized())
     {
@@ -64,6 +60,9 @@ void AbstractRandomMovementGenerator::Finalize(Unit& owner)
         else
             owner.InterruptMoving();
     }
+
+    if (const Player* controllingClientPlayer = owner.GetClientControlling())
+        controllingClientPlayer->UpdateClientControl(&owner, true);
 }
 
 void AbstractRandomMovementGenerator::Interrupt(Unit& owner)
