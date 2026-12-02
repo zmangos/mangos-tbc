@@ -824,6 +824,15 @@ void BattleGround::EndBattleGround(Team winner)
         }
     }
 
+    for (auto& m_Player : m_players) // stop possess
+    {
+        if (m_Player.second.offlineRemoveTime)
+            continue;
+
+        if (Player* plr = m_bgMap->GetPlayer(m_Player.first))
+            plr->CombatStopWithPets(true);
+    }
+
     auto& objectStore = GetBgMap()->GetObjectsStore();
     for (auto itr = objectStore.begin<Creature>(); itr != objectStore.end<Creature>(); ++itr)
     {
@@ -862,9 +871,6 @@ void BattleGround::EndBattleGround(Team winner)
         // should remove spirit of redemption
         if (plr->HasAuraType(SPELL_AURA_SPIRIT_OF_REDEMPTION))
             plr->RemoveSpellsCausingAura(SPELL_AURA_MOD_SHAPESHIFT);
-
-        // needed cause else in av some creatures will kill the players at the end
-        plr->CombatStopWithPets(true);
 
         // a player killed in the update that ends the battleground becomes a corpse here, as at its next update
         if (plr->GetDeathState() == JUST_DIED)
