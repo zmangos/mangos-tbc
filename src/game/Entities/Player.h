@@ -2118,6 +2118,10 @@ class Player : public Unit
         void DestroyAtClient(WorldObject* target, bool skipRemovalOfAt = false);
         GuidSet& GetClientGuids() { return m_clientGUIDs; }
 
+        void TakeControlAtCreation(Unit const& unit, UpdateData& data);
+        static WorldPacket BuildClientControlUpdate(Unit const* target, bool enabled);
+        void WriteViewChanges(Unit const& unit, UpdateData& updateData);
+
         bool IsVisibleInGridForPlayer(Player* pl) const override;
         bool IsVisibleGloballyFor(Player* u) const;
 

@@ -1659,13 +1659,7 @@ void Map::SendInitSelf(Player* player, UpdateData& updateData) const
                     player->AddAtClient(passenger);
                     passenger->BuildCreateUpdateBlockForPlayer(updateData, player);
                     if (passenger->IsUnit())
-                    {
-                        auto auraPackets = Player::BuildAurasForTarget(*player, static_cast<Unit const&>(*passenger));
-                        for (auto& auraPacket : auraPackets)
-                        {
-                            updateData.AddAfterCreatePacket(auraPacket);
-                        }
-                    }
+                        player->WriteViewChanges(static_cast<Unit&>(*passenger), updateData);
                 }
             }
         }
@@ -2784,12 +2778,8 @@ void Map::SendObjectUpdates()
             {
                 for (Player* player : visData.second)
                 {
-                    std::vector<WorldPacket> auraPackets = Player::BuildAurasForTarget(*player, static_cast<Unit const&>(*(visData.first)));
                     const auto& updateDataData = update_players.find(player); // always exist after previous loop
-                    for (auto& auraPacket : auraPackets)
-                    {
-                        updateDataData->second.AddAfterCreatePacket(auraPacket);
-                    }
+                    player->WriteViewChanges(static_cast<Unit&>(*(visData.first)), updateDataData->second);
                 }
             }
 

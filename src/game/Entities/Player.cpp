@@ -20658,13 +20658,7 @@ void Player::UpdateClientControl(Unit const* target, bool enabled, bool forced) 
         // Sending disabled control multiple times for the same unit is harmless (seen in data all the time)
         // Do a double-check if we should enable it only
         if (forced || !enabled || target->IsClientControlled(this))
-        {
-            const PackedGuid& packedGuid = target->GetPackGUID();
-            WorldPacket data(SMSG_CLIENT_CONTROL_UPDATE, packedGuid.size() + 1);
-            data << packedGuid;
-            data << uint8(enabled);
-            GetSession()->SendPacket(data);
-        }
+            GetSession()->SendPacket(BuildClientControlUpdate(target, enabled));
     }
 }
 
@@ -22585,4 +22579,35 @@ void Player::ForgetClientObjects()
             object->RemoveClientIAmAt(this);
     }
     m_clientGUIDs.clear();
+}
+
+void Player::TakeControlAtCreation(Unit const& unit, UpdateData& data)
+{
+    if (!unit.HasCharmer(GetObjectGuid()) || !unit.hasUnitState(UNIT_STAT_POSSESSED))
+        return;
+
+    if (GetMover() != &unit)
+        SetMover(const_cast<Unit*>(&unit)); // TODO: Make this not change any state
+
+    if (unit.IsClientControlled(this))
+        data.AddAfterCreatePacket(BuildClientControlUpdate(&unit, true));
+}
+
+WorldPacket Player::BuildClientControlUpdate(Unit const* target, bool enabled)
+{
+    const PackedGuid& packedGuid = target->GetPackGUID();
+    WorldPacket data(SMSG_CLIENT_CONTROL_UPDATE, packedGuid.size() + 1);
+    data << packedGuid;
+    data << uint8(enabled);
+    return data;
+}
+
+void Player::WriteViewChanges(Unit const& unit, UpdateData& updateData)
+{
+    TakeControlAtCreation(unit, updateData);
+    auto auraPackets = Player::BuildAurasForTarget(*this, unit);
+    for (auto& auraPacket : auraPackets)
+    {
+        updateData.AddAfterCreatePacket(auraPacket);
+    }
 }

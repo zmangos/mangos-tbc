@@ -113,11 +113,7 @@ void VisibleNotifier::Notify()
     for (auto vItr : i_visibleNow)
         if (vItr != &player && vItr->isType(TYPEMASK_UNIT))
         {
-            auto auraPackets = Player::BuildAurasForTarget(player, static_cast<Unit const&>(*vItr));
-            for (auto& auraPacket : auraPackets)
-            {
-                i_data.AddAfterCreatePacket(auraPacket);
-            }
+            player.WriteViewChanges(static_cast<Unit&>(*vItr), i_data);
         }
 }
 

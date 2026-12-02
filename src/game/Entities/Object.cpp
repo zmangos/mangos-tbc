@@ -1167,11 +1167,7 @@ void Object::BuildCreateDataForPlayer(Player* player, UpdateDataMapType& update_
 
     if (auras && IsUnit())
     {
-        auto auraPackets = Player::BuildAurasForTarget(*player, static_cast<Unit const&>(*this));
-        for (auto& auraPacket : auraPackets)
-        {
-            iter->second.AddAfterCreatePacket(auraPacket);
-        }
+        player->WriteViewChanges(static_cast<Unit const&>(*this), iter->second);
     }
 }
 
