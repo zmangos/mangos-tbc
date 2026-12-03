@@ -72,7 +72,11 @@ struct npc_aged_dying_ancient_kodoAI : public ScriptedAI
     void JustRespawned() override
     {
         ScriptedAI::JustRespawned();
+        if (!m_playerGuid)                                  // not tamed: keeps the active state of its spawn
+            return;
+
         m_playerGuid.Clear();                               // the respawned kodo is wild again
+        m_creature->SetActiveObjectState(false);
     }
 
     void MoveInLineOfSight(Unit* pWho) override
@@ -166,13 +170,15 @@ struct KodoKombobulator : public SpellScript
         Unit* caster = spell->GetCaster();
         Unit* target = spell->GetUnitTarget();
 
-        // the player buff only targets friendly units: the kodo casts it once it is the Tamed Kodo
         static_cast<Creature*>(target)->UpdateEntry(NPC_TAMED_KODO);
         target->CastSpell(caster, SPELL_KODO_KOMBO_PLAYER_BUFF, TRIGGERED_OLD_TRIGGERED);
         target->CastSpell(nullptr, SPELL_KODO_KOMBO_DESPAWN_BUFF, TRIGGERED_NONE);
 
         if (auto* kodoAI = dynamic_cast<npc_aged_dying_ancient_kodoAI*>(target->AI()))
+        {
             kodoAI->m_playerGuid = caster->GetObjectGuid();
+            target->SetActiveObjectState(true);
+        }
 
         if (target->GetMotionMaster()->GetCurrentMovementGeneratorType() == WAYPOINT_MOTION_TYPE)
             target->GetMotionMaster()->MoveIdle();
@@ -186,8 +192,6 @@ struct KodoKombobulatorPlayerBuff : public AuraScript
 {
     void OnApply(Aura* aura, bool apply) const override
     {
-        // the Tamed Kodo gives no credit once its player loses this aura by death or expiration
-        // the gossip removes this aura when it gives the credit, and despawns the kodo itself
         if (apply || (aura->GetRemoveMode() != AURA_REMOVE_BY_DEATH && aura->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE))
             return;
 
