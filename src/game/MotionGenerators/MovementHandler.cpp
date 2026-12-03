@@ -114,7 +114,10 @@ void WorldSession::HandleMoveWorldportAckOpcode()
     }
 
     uint32 miscRequirement = 0;
-    AreaTrigger const* at = sObjectMgr.GetMapEntranceTrigger(loc.mapid);
+    // recheck again on arrival due to possible change
+    AreaTrigger const* at = GetPlayer()->GetTeleportTrigger();
+    if (!at)
+        at = sObjectMgr.GetMapEntranceTrigger(loc.mapid);
     if (at)
     {
         if (AREA_LOCKSTATUS_OK != GetPlayer()->GetAreaTriggerLockStatus(at, miscRequirement))
