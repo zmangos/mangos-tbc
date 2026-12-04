@@ -2305,6 +2305,8 @@ void Aura::HandleAuraDummy(bool apply, bool Real)
                             ((Creature*)target)->UpdateEntry(22243);
                         else
                             ((Creature*)target)->UpdateEntry(23386);
+                        ((Creature*)target)->SelectLevel();
+                        target->SetHealth(target->GetMaxHealth());
                         return;
                     }
                     case 43873:                             // Headless Horseman Laugh
