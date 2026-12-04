@@ -2026,7 +2026,11 @@ void Creature::SetDeathState(DeathState s)
 
     if (s == JUST_ALIVED)
     {
-        clearUnitState(static_cast<uint32>(UNIT_STAT_ALL_STATE));
+        // clear script root on respawn
+        const uint32 aiRoot = hasUnitState(UNIT_STAT_AI_ROOT) ? (UNIT_STAT_AI_ROOT | UNIT_STAT_ROOT) : 0;
+        clearUnitState(static_cast<uint32>(UNIT_STAT_ALL_STATE) & ~aiRoot);
+        if (!IsImmobilizedState())
+            SetMoveRootFlags(false);
 
         Unit::SetDeathState(ALIVE);
 
