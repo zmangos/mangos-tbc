@@ -151,8 +151,7 @@ struct CheatDeathRogue : public AuraScript
 {
     void OnAbsorb(Aura* aura, int32& currentAbsorb, int32& remainingDamage, uint32& /*reflectedSpellId*/, int32& /*reflectDamage*/, bool& preventedDeath, bool& dropCharge, DamageEffectType /*damageType*/) const override
     {
-        if (!preventedDeath && aura->GetTarget()->IsPlayer() &&
-            aura->GetHolder()->IsProcReady(aura->GetTarget()->GetMap()->GetCurrentClockTime()) &&
+        if (!preventedDeath && aura->GetTarget()->IsPlayer()) &&
             // Only if no cooldown
             roll_chance_i(aura->GetModifier()->m_amount))
             // Only if roll

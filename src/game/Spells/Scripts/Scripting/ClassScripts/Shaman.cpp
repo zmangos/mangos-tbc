@@ -94,9 +94,6 @@ struct EarthShield : public AuraScript
         if (aura->GetEffIndex() != EFFECT_INDEX_0)
             return SPELL_AURA_PROC_OK;
 
-        if (!aura->GetHolder()->IsProcReady(aura->GetTarget()->GetMap()->GetCurrentClockTime()))
-            return SPELL_AURA_PROC_FAILED;
-
         int32 basepoints0 = aura->GetAmount();
         aura->GetTarget()->CastCustomSpell(nullptr, 379, &basepoints0, nullptr, nullptr, TRIGGERED_OLD_TRIGGERED | TRIGGERED_INSTANT_CAST | TRIGGERED_DO_NOT_RESET_LEASH);
 
