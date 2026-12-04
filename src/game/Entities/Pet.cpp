@@ -2299,15 +2299,6 @@ void Pet::CastOwnerTalentAuras()
     } // End Ferocious Inspiration Talent
 }
 
-void Pet::CastPetAura(PetAura const* aura)
-{
-    uint32 auraId = aura->GetAura(GetEntry());
-    if (!auraId)
-        return;
-
-    CastSpell(nullptr, auraId, TRIGGERED_OLD_TRIGGERED);
-}
-
 void Pet::SynchronizeLevelWithOwner()
 {
     Unit* owner = GetOwner();
