@@ -19483,7 +19483,10 @@ void Player::BeforeVisibilityDestroy(Creature* creature)
 {
     if (creature->IsInCombat() && IsInCombat())
     {
-        if (!creature->GetMap()->IsDungeon() && !creature->IsCombatOnlyStealth() && creature->getThreatManager().HasThreat(this, true))
+        // out of dungeons a player who loses sight of a creature leaves its threat list, unless the creature is under
+        // stealth or invisibility, as it keeps fighting unseen
+        bool hiddenByItself = creature->HasStealthAura() || creature->HasInvisibilityAura();
+        if (!creature->GetMap()->IsDungeon() && !creature->IsCombatOnlyStealth() && !hiddenByItself && creature->getThreatManager().HasThreat(this, true))
             getHostileRefManager().deleteReference(creature);
         if (Pet* pet = GetPet())
             if (pet->GetVictim() == creature)
