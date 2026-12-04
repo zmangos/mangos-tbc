@@ -7668,12 +7668,7 @@ SpellAuraHolder::SpellAuraHolder(SpellEntry const* spellproto, Unit* target, Wor
         m_casterGuid = target->GetObjectGuid();
     else
     {
-        // hunter traps confirmed that while spell caster is GO, aura caster is player
-        if (spellproto->SpellFamilyName == SPELLFAMILY_HUNTER)
-        {
-            if (Player* player = caster->GetMap()->GetPlayer(caster->GetOwnerGuid()))
-                caster = player;
-        }
+        caster = caster->GetAuraCaster();
         m_casterGuid = caster->GetObjectGuid();
     }
 

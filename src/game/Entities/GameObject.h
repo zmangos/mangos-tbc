@@ -845,6 +845,7 @@ class GameObject : public WorldObject
 
         Unit* GetOwner() const;
         WorldObject* GetSpawner() const;
+        WorldObject* GetAuraCaster() override;
 
         void SetSpellId(uint32 id)
         {

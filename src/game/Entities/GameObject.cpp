@@ -1019,6 +1019,15 @@ Unit* GameObject::GetOwner() const
     return GetMap()->GetUnit(GetOwnerGuid());
 }
 
+// confirmed for hunter traps, Lightwell and campfires: a spell cast by a player's GO has the player as aura caster
+WorldObject* GameObject::GetAuraCaster()
+{
+    if (Player* player = GetMap()->GetPlayer(GetOwnerGuid()))
+        return player;
+
+    return this;
+}
+
 WorldObject* GameObject::GetSpawner() const
 {
     if (!IsInWorld())
@@ -1601,7 +1610,7 @@ void GameObject::Use(Unit* user, SpellEntry const* spellInfo)
                 {
                     sLog.outError("GameObject::Use: unknown spell id %u used by trap %u", goInfo->trap.spellId, goInfo->id);
                 }
-                else if (spellInfo->SpellFamilyName == SPELLFAMILY_HUNTER) // hunter traps confirmed
+                else if (GetAuraCaster()) // hunter traps, Lightwell and campfires confirmed
                     caster = nullptr;
 
                 if (CastSpell(caster, user, spellInfo, TRIGGERED_OLD_TRIGGERED, nullptr, nullptr, GetObjectGuid()) != SPELL_CAST_OK)

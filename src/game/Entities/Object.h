@@ -1207,8 +1207,8 @@ class WorldObject : public Object
         bool CheckAndIncreaseCastCounter();
         void DecreaseCastCounter() { if (m_castCounter) --m_castCounter; }
 
-        // Spell mod owner: static player whose spell mods apply to this unit (server-side)
         virtual Player* GetSpellModOwner() const { return nullptr; }
+        virtual WorldObject* GetAuraCaster() { return this; }
 
         void AddStringId(std::string& stringId);
         void RemoveStringId(std::string& stringId);
