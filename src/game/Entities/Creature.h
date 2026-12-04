@@ -969,9 +969,6 @@ class Creature : public Unit
         void SetDelayedPetSpells() { m_delayedPetSpells = true; }
         void TriggerDelayedPetSpells();
 
-        bool IsCombatOnlyStealth() const { return m_combatOnlyStealth; }
-        void SetCombatOnlyStealth(bool state) { m_combatOnlyStealth = state; }
-
         bool IsThreatUpdateSent() const override;
         bool IgnoreLosWhenCastingOnMe() const override;
         bool IsDealTripleDamageToPets() const override;
@@ -1069,8 +1066,6 @@ class Creature : public Unit
 
         CreatureInfo const* m_mountInfo;
         float m_modelRunSpeed;
-
-        bool m_combatOnlyStealth;
 };
 
 class ForcedDespawnDelayEvent : public BasicEvent
