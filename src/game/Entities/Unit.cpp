@@ -648,6 +648,8 @@ void Unit::TriggerHomeEvents()
             if (pet->IsGuardian() && (!owner || !owner->IsAlive()))
                 pet->Unsummon(PET_SAVE_REAGENTS);
         }
+
+        me->SetCombatStartPosition(Position());
     }
 }
 
