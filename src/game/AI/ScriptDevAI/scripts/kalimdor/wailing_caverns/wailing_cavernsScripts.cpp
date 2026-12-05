@@ -218,6 +218,9 @@ struct npc_disciple_of_naralexAI : public npc_escortAI
                 m_uiPoint = uiPointId;
                 SetEscortPaused(true);
                 break;
+            case 79:
+                SetEscortPaused(true);
+                break;
         }
     }
 
