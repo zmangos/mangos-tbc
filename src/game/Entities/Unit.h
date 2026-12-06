@@ -1110,6 +1110,8 @@ struct SelectAttackingTargetParams
 
 struct SpellProcEventEntry;                                 // used only privately
 
+extern float baseMoveSpeed[MAX_MOVE_TYPE];
+
 enum SwingErrors
 {
     SWING_ERROR_NONE,
@@ -2413,6 +2415,7 @@ class Unit : public WorldObject
         void SendPetDismiss(uint32 soundId) const;
         ///----------End of Pet responses methods----------
 
+        void ApplySpeedRate(UnitMoveType mtype, float rate);
         void propagateSpeedChange() { GetMotionMaster()->propagateSpeedChange(); }
 
         // reactive attacks
