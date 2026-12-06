@@ -22634,6 +22634,17 @@ void Player::ForgetClientObjects()
             object->RemoveClientIAmAt(this);
     }
     m_clientGUIDs.clear();
+
+    for (auto& speedChanges : m_forcedSpeedChanges)
+    {
+        for (ForcedSpeedChange const& speedChange : speedChanges)
+        {
+            Unit* unit = speedChange.guid == GetObjectGuid() ? this : GetMap()->GetUnit(speedChange.guid);
+            if (unit)
+                unit->ApplySpeedRate(speedChange.moveType, speedChange.rate);
+        }
+        speedChanges.clear();
+    }
 }
 
 void Player::TakeControlAtCreation(Unit const& unit, UpdateData& data)
