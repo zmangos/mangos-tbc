@@ -2706,6 +2706,18 @@ SpellEntry const* GameObject::GetSpellForLock(Player const* player) const
     return nullptr;
 }
 
+bool GameObject::KeepsLockWhenOpened() const
+{
+    switch (GetGoType())
+    {
+        case GAMEOBJECT_TYPE_DOOR:
+        case GAMEOBJECT_TYPE_BUTTON:
+            return GetGOInfo()->GetAutoCloseTime() != 0 && !GetMap()->Instanceable();
+        default:
+            return false;
+    }
+}
+
 std::pair<float, float> GameObject::GetClosestChairSlotPosition(Unit const* user) const
 {
     float outX, outY;
