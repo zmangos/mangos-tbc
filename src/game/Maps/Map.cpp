@@ -2707,14 +2707,14 @@ void Map::SendObjectUpdates()
 {
     UpdateDataMapType update_players;
 
-    while (!m_objectsToClientUpdate.empty()) // do it first to avoid sending update and create to same obj
+    UpdateVisibility(update_players); // update visibility first so that clientIAmAt is up to date
+
+    while (!m_objectsToClientUpdate.empty())
     {
         Object* obj = *m_objectsToClientUpdate.begin();
         m_objectsToClientUpdate.erase(m_objectsToClientUpdate.begin());
         obj->BuildUpdateData(update_players);
     }
-
-    UpdateVisibility(update_players);
 
     {
         std::unordered_map<Object*, PlayerSet> visibilityAdded;
