@@ -297,6 +297,7 @@ INSERT INTO spell_scripts(Id, ScriptName) VALUES
 (43706,'spell_drink'),
 (46755,'spell_drink'),
 (49472,'spell_drink'),
+(32764,'spell_summon_charming_totem'),
 (29949,'spell_flame_wreath_explosion'),
 (29528,'spell_inoculate_nestlewood_owlkin'),
 (29866,'spell_cast_fishing_net'),
