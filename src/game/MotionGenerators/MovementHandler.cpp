@@ -390,13 +390,20 @@ void WorldSession::HandleMovementOpcodes(WorldPacket& recv_data)
     if (!ProcessMovementInfo(movementInfo, mover, plMover, recv_data))
         return;
 
-    // CMSG opcode has no handler in client, should not be sent to others.
-    // It is sent by client when you jump and hit something on the way up,
-    // thus stopping upward movement and causing you to descend sooner.
-    if (opcode == CMSG_MOVE_FALL_RESET)
-        return;
+    Opcodes responseOpcode = opcode;
+    switch (opcode)
+    {
+        case CMSG_MOVE_FALL_RESET:
+            return; // no equivalent
+        case CMSG_MOVE_SET_FLY:
+            if (movementInfo.HasMovementFlag(MOVEFLAG_FLYING))
+                responseOpcode = MSG_MOVE_START_SWIM_CHEAT;
+            else
+                responseOpcode = MSG_MOVE_STOP_SWIM_CHEAT;
+            break;
+    }
 
-    WorldPacket data(opcode, recv_data.size());
+    WorldPacket data(responseOpcode, recv_data.size());
     data << mover->GetPackGUID();                           // write guid
     movementInfo.Write(data);                               // write data
     mover->SendMessageToAllWhoSeeMeMove(data, _player->GetObjectGuid());
