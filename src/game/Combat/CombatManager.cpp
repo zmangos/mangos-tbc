@@ -33,8 +33,9 @@ CombatManager::CombatManager(Unit* owner) : m_owner(owner), m_evadeTimer(0), m_e
     Creature Evade Timer & Leash range
 
     1) Leash timer 15 sec if creature can reach you
-    - Timer will be reset upon if player deals damage or if creature does damage to player
+    - Timer will be reset upon if player deals damage or if creature does melee damage to player while in home box
     - Only direct damage will reset damage
+    - Creature will reset its timer if target stands still for several seconds and is in melee with the target
 
     2) There is no timer for creature that cannot reach you
     - Creature appears to be evading while it cannot reach you so player cannot deal any damage
