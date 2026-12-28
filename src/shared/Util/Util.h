@@ -399,4 +399,10 @@ constexpr typename std::underlying_type<E>::type AsUnderlyingType(E enumValue)
     return static_cast<typename std::underlying_type<E>::type>(enumValue);
 }
 
+#if (defined(WIN32) || defined(_WIN32) || defined(__WIN32__))
+struct tm* localtime_r(time_t const* time, struct tm* result);
+struct tm* gmtime_r(time_t const* time, struct tm* result);
+time_t timegm(struct tm* tm);
+#endif
+
 #endif
