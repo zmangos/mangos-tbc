@@ -8556,9 +8556,10 @@ void Unit::HandleExitCombat(bool customLeash, bool pvpCombat)
             AI()->EnterEvadeMode();
     }
     else
+    {
         CombatStop(false, !pvpCombat);
-
-    CallForAllControlledUnits([customLeash, pvpCombat](Unit* unit) { unit->HandleExitCombat(customLeash, pvpCombat); }, CONTROLLED_PET | CONTROLLED_GUARDIANS | CONTROLLED_CHARM | CONTROLLED_TOTEMS);
+        CallForAllControlledUnits([customLeash, pvpCombat](Unit* unit) { unit->HandleExitCombat(customLeash, pvpCombat); }, CONTROLLED_PET | CONTROLLED_GUARDIANS | CONTROLLED_CHARM | CONTROLLED_TOTEMS);
+    }
 }
 
 int32 Unit::ModifyHealth(int32 dVal)
