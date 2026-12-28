@@ -1869,6 +1869,13 @@ bool ChatHandler::HandleNpcFlagCommand(char* args)
         return false;
     }
 
+    if (pCreature->IsPet())
+    {
+        SendSysMessage("A pet can use the template of a wild creature, this command can't change it.");
+        SetSentErrorMessage(true);
+        return false;
+    }
+
     pCreature->SetUInt32Value(UNIT_NPC_FLAGS, npcFlags);
 
     WorldDatabase.PExecuteLog("UPDATE creature_template SET NpcFlags = '%u' WHERE entry = '%u'", npcFlags, pCreature->GetEntry());
