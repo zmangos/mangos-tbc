@@ -1918,6 +1918,7 @@ class Unit : public WorldObject
         bool IsClientControlled(Player const* exactClient = nullptr) const;
         // Controlling client: server PoV on which client (player) controls movement of the unit at the moment, obtain "mover" (server-side)
         Player const* GetClientControlling() const;
+        Player* GetClientControlling();
 
         Pet* GetPet() const;
         virtual void SetPet(Unit* pet) { SetPetGuid(pet ? pet->GetObjectGuid() : ObjectGuid()); }

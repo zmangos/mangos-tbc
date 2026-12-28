@@ -323,7 +323,7 @@ void TaxiMovementGenerator::Initialize(Unit& unit)
     AbstractPathMovementGenerator::Initialize(unit);
 
     // Client-controlled unit should have control removed
-    if (const Player* controllingClientPlayer = unit.GetClientControlling())
+    if (Player* controllingClientPlayer = unit.GetClientControlling())
         controllingClientPlayer->UpdateClientControl(&unit, false);
 
     unit.addUnitState(UNIT_STAT_TAXI_FLIGHT);
@@ -339,7 +339,7 @@ void TaxiMovementGenerator::Finalize(Unit& unit)
         unit.RemoveFlag(PLAYER_FLAGS, PLAYER_FLAGS_TAXI_BENCHMARK);
 
     // Client-controlled unit should have control restored
-    if (const Player* controllingClientPlayer = unit.GetClientControlling())
+    if (Player* controllingClientPlayer = unit.GetClientControlling())
         controllingClientPlayer->UpdateClientControl(&unit, true);
 
     AbstractPathMovementGenerator::Finalize(unit);

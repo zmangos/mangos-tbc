@@ -6981,6 +6981,33 @@ Player const* Unit::GetClientControlling() const
     return nullptr;
 }
 
+Player* Unit::GetClientControlling()
+{
+    // Non const copy of the above
+    // Applies only to player controlled units
+    if (HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PLAYER_CONTROLLED))
+    {
+        // Charm always removes control from original client...
+        if (HasCharmer())
+        {
+            // ... but if it is a possessing charm, some other client may have control
+            if (HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_POSSESSED))
+            {
+                Unit* charmer = GetCharmer();
+                if (charmer && charmer->GetTypeId() == TYPEID_PLAYER)
+                    return static_cast<Player*>(charmer);
+            }
+        }
+        else if (GetTypeId() == TYPEID_PLAYER)
+        {
+            // Check if anything prevents original client from controlling
+            if (IsClientControlled(static_cast<Player*>(this)))
+                return static_cast<Player*>(this);
+        }
+    }
+    return nullptr;
+}
+
 Unit* Unit::GetCharm(WorldObject const* pov /*= nullptr*/) const
 {
     if (ObjectGuid const& guid = GetCharmGuid())
@@ -10505,11 +10532,9 @@ bool Unit::SetConfused(bool apply, ObjectGuid casterGuid, uint32 spellID)
                 GetMotionMaster()->MoveFleeing(source ? source : this);
             }
 
-            // Deliver a client control change that was deferred on uncharm once no
-            // crowd-control state remains (e.g. uncharmed while still polymorphed).
-            if (!apply && IsPlayer() && !HasCharmer() && !IsFleeing() && !IsInPanic())
-                if (static_cast<Player*>(this)->ConsumePendingClientControlChange())
-                    static_cast<Player*>(this)->UpdateClientControl(this, true);
+            // Update client control in case charm ended during effect
+            if (!apply && IsPlayer() && static_cast<Player*>(this)->IsClientControlled())
+                static_cast<Player*>(this)->UpdateClientControl(this, true);
         }
 
         if (apply)
@@ -10554,11 +10579,9 @@ bool Unit::SetFleeing(bool apply, ObjectGuid casterGuid/* = ObjectGuid()*/, uint
                 GetMotionMaster()->MoveFleeing((source ? source : this), duration);
             }
 
-            // Deliver a client control change that was deferred on uncharm once no
-            // crowd-control state remains (e.g. uncharmed while still feared).
-            if (!apply && IsPlayer() && !HasCharmer() && !IsConfused() && !IsInPanic())
-                if (static_cast<Player*>(this)->ConsumePendingClientControlChange())
-                    static_cast<Player*>(this)->UpdateClientControl(this, true);
+            // Update client control in case charm ended during effect
+            if (!apply && IsPlayer() && static_cast<Player*>(this)->IsClientControlled())
+                static_cast<Player*>(this)->UpdateClientControl(this, true);
         }
 
         if (apply)
@@ -11838,7 +11861,7 @@ bool Unit::TakePossessOf(Unit* possessed)
         player->UnsummonPetTemporaryIfAny();
 
     // Update possessed's client control status before altering flags
-    if (const Player* controllingClientPlayer = possessed->GetClientControlling())
+    if (Player* controllingClientPlayer = possessed->GetClientControlling())
         controllingClientPlayer->UpdateClientControl(possessed, false);
 
     // stop attacking
@@ -11962,7 +11985,7 @@ bool Unit::TakeCharmOf(Unit* charmed, uint32 spellId, bool advertised /*= true*/
         charmerPlayer->UnsummonPetTemporaryIfAny();
 
     // Update charmed's client control status before altering flags
-    if (const Player* controllingClientPlayer = charmed->GetClientControlling())
+    if (Player* controllingClientPlayer = charmed->GetClientControlling())
         controllingClientPlayer->UpdateClientControl(charmed, false);
 
     // stop attacking
@@ -12281,13 +12304,8 @@ void Unit::Uncharm(Unit* charmed, uint32 /*spellId*/)
     }
 
     // Update possessed's client control status after altering flags
-    if (const Player* controllingClientPlayer = charmed->GetClientControlling())
+    if (Player* controllingClientPlayer = charmed->GetClientControlling())
         controllingClientPlayer->UpdateClientControl(charmed, true);
-
-    // A charmed player still under crowd control regains no client control now -
-    // flag the pending change so it is delivered once the CC state actually fades
-    if (charmed->IsPlayer() && (charmed->IsConfused() || charmed->IsFleeing() || charmed->IsInPanic()))
-        static_cast<Player*>(charmed)->SetPendingClientControlChange();
 
     if (charmed->IsAlive()) // must be done after flag update
     {

@@ -29,7 +29,7 @@ void AbstractRandomMovementGenerator::Initialize(Unit& owner)
     m_pathFinder = std::make_unique<PathFinder>(&owner);
 
     // Client-controlled unit should have control removed
-    if (const Player* controllingClientPlayer = owner.GetClientControlling())
+    if (Player* controllingClientPlayer = owner.GetClientControlling())
         controllingClientPlayer->UpdateClientControl(&owner, false);
     // Non-client controlled unit with an AI should drop target
     else if (owner.AI())
@@ -53,7 +53,7 @@ void AbstractRandomMovementGenerator::Finalize(Unit& owner)
     owner.clearUnitState(i_stateActive | i_stateMotion);
 
     // Client-controlled unit should have control restored
-    if (const Player* controllingClientPlayer = owner.GetClientControlling())
+    if (Player* controllingClientPlayer = owner.GetClientControlling())
         controllingClientPlayer->UpdateClientControl(&owner, true);
 
     // Stop any previously dispatched splines no matter the source
