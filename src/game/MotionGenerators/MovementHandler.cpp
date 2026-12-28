@@ -401,6 +401,8 @@ void WorldSession::HandleMovementOpcodes(WorldPacket& recv_data)
             else
                 responseOpcode = MSG_MOVE_STOP_SWIM_CHEAT;
             break;
+        case CMSG_MOVE_CHNG_TRANSPORT:
+            return; // no equivalent
     }
 
     WorldPacket data(responseOpcode, recv_data.size());
