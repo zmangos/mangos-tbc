@@ -1328,8 +1328,8 @@ void Creature::SelectLevel(uint32 forcedLevel /*= USE_DEFAULT_DATABASE_LEVEL*/)
     // Calculate level dependent stats
     //////////////////////////////////////////////////////////////////////////
 
-    uint32 health = static_cast<uint32>(-1);
-    uint32 mana = static_cast<uint32>(-1);
+    uint32 health = 0;
+    uint32 mana = 0;
     float armor = -1.f;
     float mainMinDmg = 0.f;
     float mainMaxDmg = 0.f;
@@ -1412,7 +1412,7 @@ void Creature::SelectLevel(uint32 forcedLevel /*= USE_DEFAULT_DATABASE_LEVEL*/)
             spirit = cCLS->Spirit * cinfo->SpiritMultiplier;
     }
 
-    if (!usedDamageMulti || health == -1 || mana == -1 || armor == -1.f) // some field needs to default to old db fields
+    if (!usedDamageMulti || health == 0|| mana == 0 || armor == -1.f) // some field needs to default to old db fields
     {
         if (forcedLevel == USE_DEFAULT_DATABASE_LEVEL || (forcedLevel >= minlevel && forcedLevel <= maxlevel))
         {
@@ -1420,19 +1420,21 @@ void Creature::SelectLevel(uint32 forcedLevel /*= USE_DEFAULT_DATABASE_LEVEL*/)
             float rellevel = maxlevel == minlevel ? 0 : (float(level - minlevel)) / (maxlevel - minlevel);
 
             // health
-            if (health == -1.f)
+            if (health == 0)
             {
                 uint32 minhealth = std::min(cinfo->MaxLevelHealth, cinfo->MinLevelHealth);
                 uint32 maxhealth = std::max(cinfo->MaxLevelHealth, cinfo->MinLevelHealth);
                 health = uint32(minhealth + uint32(rellevel * (maxhealth - minhealth)));
+                healthMultiplier = 1.f;
             }
 
             // mana
-            if (mana == -1.f)
+            if (mana == 0)
             {
                 uint32 minmana = std::min(cinfo->MaxLevelMana, cinfo->MinLevelMana);
                 uint32 maxmana = std::max(cinfo->MaxLevelMana, cinfo->MinLevelMana);
                 mana = minmana + uint32(rellevel * (maxmana - minmana));
+                powerMultiplier = 1.f;
             }
 
             // armor
