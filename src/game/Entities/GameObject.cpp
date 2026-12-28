@@ -921,8 +921,12 @@ bool GameObject::LoadFromDB(uint32 dbGuid, Map* map, uint32 newGuid, uint32 forc
     if (groupEntry)
     {
         group = static_cast<GameObjectGroup*>(map->GetSpawnManager().GetSpawnGroup(groupEntry->Id));
-        if (!entry)
-            entry = group->GetGuidEntry(dbGuid);
+        if (!forcedEntry)
+        {
+            uint32 groupEntry = group->GetGuidEntry(dbGuid);
+            if (groupEntry)
+                entry = groupEntry;
+        }
     }
 
     if (uint32 randomEntry = sObjectMgr.GetRandomGameObjectEntry(dbGuid))
