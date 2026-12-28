@@ -22534,3 +22534,13 @@ void Player::SetPet(Unit* pet)
     Unit::SetPet(pet);
     ApplyModByteFlag(PLAYER_FIELD_BYTES, PLAYER_FIELD_BYTES_OFFSET_FLAGS, PLAYER_FIELD_BYTE_CONTROLLING_PET, pet != nullptr);
 }
+
+void Player::ForgetClientObjects()
+{
+    for (auto guid : m_clientGUIDs)
+    {
+        if (WorldObject* object = GetMap()->GetWorldObject(guid))
+            object->RemoveClientIAmAt(this);
+    }
+    m_clientGUIDs.clear();
+}

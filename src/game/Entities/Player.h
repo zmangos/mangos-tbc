@@ -2125,6 +2125,8 @@ class Player : public Unit
 
         void BeforeVisibilityDestroy(Creature* creature);
 
+        void ForgetClientObjects();
+
         void ResetMap() override;
 
         // Stealth detection system
