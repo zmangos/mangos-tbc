@@ -2653,11 +2653,19 @@ void WorldObject::BuildUpdateData(UpdateDataMapType& update_players)
     if (IsPlayer())
         BuildUpdateDataForPlayer((Player*)this, update_players);
 
-    for (auto& iter : m_clientGUIDsIAmAt)
+    if (!ItsNewObject())
     {
-        if (Player* player = GetMap()->GetPlayer(iter))
-            if (player != this && player->HasAtClient(this))
-                BuildUpdateDataForPlayer(player, update_players);
+        for (auto& iter : m_clientGUIDsIAmAt)
+        {
+            if (Player* player = GetMap()->GetPlayer(iter))
+                if (player != this && player->HasAtClient(this))
+                    BuildUpdateDataForPlayer(player, update_players);
+        }
+    }
+    else
+    {
+        sLog.outCustomLog("Object trying to send update data when its new.");
+        sLog.traceLog();
     }
 
     ClearUpdateMask(false);

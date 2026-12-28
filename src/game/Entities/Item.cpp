@@ -1160,7 +1160,17 @@ void Item::RemoveFromClientUpdateList()
 void Item::BuildUpdateData(UpdateDataMapType& update_players)
 {
     if (Player* pl = GetOwner())
-        BuildUpdateDataForPlayer(pl, update_players);
+    {
+        if (!ItsNewObject())
+        {
+            BuildUpdateDataForPlayer(pl, update_players);
+        }
+        else
+        {
+            sLog.outCustomLog("Object trying to send update data when its new.");
+            sLog.traceLog();
+        }
+    }
 
     ClearUpdateMask(false);
 }
