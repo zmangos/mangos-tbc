@@ -379,6 +379,7 @@ enum UnitState
 
     UNIT_STAT_IGNORE_PATHFINDING    = 0x10000000,           // do not use pathfinding in any MovementGenerator
     UNIT_STAT_AI_ROOT               = 0x20000000,           // root but from AI script
+    UNIT_STAT_BG_STUN               = 0x40000000,           // bg stun
 
     // masks (only for check)
 
@@ -2370,8 +2371,15 @@ class Unit : public WorldObject
         inline bool IsFleeing() const { return HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_FLEEING); }
         bool SetFleeing(bool apply, ObjectGuid casterGuid = ObjectGuid(), uint32 spellID = 0, uint32 duration = 0);
 
+        enum class StunType
+        {
+            AURA,
+            LOGOUT,
+            BG
+        };
+
         inline bool IsStunned() const { return HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_STUNNED); }
-        bool SetStunned(bool apply, ObjectGuid casterGuid = ObjectGuid(), uint32 spellID = 0, bool logout = false);
+        bool SetStunned(bool apply, ObjectGuid casterGuid = ObjectGuid(), uint32 spellID = 0, StunType stunType = StunType::AURA);
 
         inline bool IsStunnedByLogout() const { return hasUnitState(UNIT_STAT_LOGOUT_TIMER); }
 
@@ -2379,8 +2387,8 @@ class Unit : public WorldObject
         inline bool IsInPanic() const { return hasUnitState(UNIT_STAT_PANIC); }
         inline bool SetInPanic(uint32 duration) { return SetFleeing(true, GetObjectGuid(), 0, duration); }
 
-        inline bool IsImmobilizedState() const { return hasUnitState(UNIT_STAT_ROOT | UNIT_STAT_STUNNED | UNIT_STAT_LOGOUT_TIMER | UNIT_STAT_AI_ROOT); }
-        void SetImmobilizedState(bool apply, bool stun = false, bool logout = false);
+        inline bool IsImmobilizedState() const { return hasUnitState(UNIT_STAT_ROOT | UNIT_STAT_STUNNED | UNIT_STAT_LOGOUT_TIMER | UNIT_STAT_AI_ROOT | UNIT_STAT_BG_STUN); }
+        void SetImmobilizedState(bool apply, bool stun = false, StunType stunType = StunType::AURA);
         ///----------End of crowd control methods----------
 
         bool IsFeigningDeath() const { return HasFlag(UNIT_FIELD_FLAGS_2, UNIT_FLAG2_FEIGN_DEATH); }

@@ -10588,12 +10588,26 @@ bool Unit::SetFleeing(bool apply, ObjectGuid casterGuid/* = ObjectGuid()*/, uint
     return false;
 }
 
-bool Unit::SetStunned(bool apply, ObjectGuid casterGuid, uint32 spellID, bool logout/* = false*/)
+bool Unit::SetStunned(bool apply, ObjectGuid casterGuid, uint32 spellID, StunType stunType)
 {
     const bool initial = (apply && !IsStunned());
-    const bool update = (apply != hasUnitState(logout ? UNIT_STAT_LOGOUT_TIMER : UNIT_STAT_STUNNED));
+    UnitState state;
+    switch (stunType)
+    {
+        case StunType::AURA:
+            state = UNIT_STAT_STUNNED;
+            break;
+        case StunType::LOGOUT:
+            state = UNIT_STAT_LOGOUT_TIMER;
+            break;
+        case StunType::BG:
+            state = UNIT_STAT_BG_STUN;
+            break;
+    }
 
-    if (initial || update || (logout && !apply))
+    const bool update = (apply != hasUnitState(state));
+
+    if (initial || update || (stunType == StunType::LOGOUT && !apply))
     {
         if (initial)
             CastStop(GetObjectGuid() == casterGuid ? spellID : 0);
@@ -10612,7 +10626,7 @@ bool Unit::SetStunned(bool apply, ObjectGuid casterGuid, uint32 spellID, bool lo
             }
         }
 
-        SetImmobilizedState(apply, true, logout);
+        SetImmobilizedState(apply, true, stunType);
 
         ApplyModFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_STUNNED, hasUnitState(UNIT_STAT_STUNNED | UNIT_STAT_LOGOUT_TIMER));
         return true;
@@ -10620,9 +10634,23 @@ bool Unit::SetStunned(bool apply, ObjectGuid casterGuid, uint32 spellID, bool lo
     return false;
 }
 
-void Unit::SetImmobilizedState(bool apply, bool stun, bool logout)
+void Unit::SetImmobilizedState(bool apply, bool stun, StunType stunType)
 {
-    const uint32 state = (stun ? (logout ? UNIT_STAT_LOGOUT_TIMER : UNIT_STAT_STUNNED) : UNIT_STAT_ROOT);
+    UnitState state;
+    switch (stunType)
+    {
+        default:
+            [[fallthrough]];
+        case StunType::AURA:
+            state = UNIT_STAT_STUNNED;
+            break;
+        case StunType::LOGOUT:
+            state = UNIT_STAT_LOGOUT_TIMER;
+            break;
+        case StunType::BG:
+            state = UNIT_STAT_BG_STUN;
+            break;
+    }
 
     if (apply)
     {

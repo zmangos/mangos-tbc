@@ -22550,7 +22550,7 @@ void Player::UpdateRangedWeaponDependantAmmoHasteAura()
 
 bool Player::SetStunnedByLogout(bool apply)
 {
-    if (SetStunned(apply, ObjectGuid(), 0, true))
+    if (SetStunned(apply, ObjectGuid(), 0, StunType::LOGOUT))
     {
         // Sit down when eligible:
         if (apply)

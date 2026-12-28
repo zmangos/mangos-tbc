@@ -872,8 +872,6 @@ void BattleGround::EndBattleGround(Team winner)
 
         BlockMovement(plr);
 
-        // The client stops its player without telling the other clients: a living player or a ghost is stopped for everyone,
-        // while a corpse stays where it lies. Every player is stunned like the creatures, before a corpse or a ghost is raised.
         const bool isCorpse = !plr->IsAlive() && !plr->HasAuraType(SPELL_AURA_GHOST);
         if (isCorpse)
         {
@@ -884,9 +882,8 @@ void BattleGround::EndBattleGround(Team winner)
         else
         {
             plr->StopMoving(true);
-            if (plr->SetStunned(true))
+            if (plr->SetStunned(true, ObjectGuid(), 0, Unit::StunType::BG))
             {
-                // the new stun turns the player to its target, or keeps it facing its way
                 Unit* target = plr->GetMap()->GetUnit(plr->GetSelectionGuid());
                 plr->SetFacingTo(target && target != plr ? plr->GetAngle(target) : plr->GetOrientation());
                 plr->SetStandState(UNIT_STAND_STATE_STAND);
@@ -897,9 +894,8 @@ void BattleGround::EndBattleGround(Team winner)
         {
             plr->ResurrectPlayer(1.0f);
             plr->SpawnCorpseBones();
-            // a raised corpse stays stunned, a raised ghost is unrooted and leaves the stun
             if (!isCorpse)
-                plr->SetStunned(false);
+                plr->SetStunned(false, ObjectGuid(), 0, Unit::StunType::BG);
         }
 
         // this line is obsolete - team is set ALWAYS
