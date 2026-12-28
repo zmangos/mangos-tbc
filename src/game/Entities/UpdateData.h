@@ -71,6 +71,7 @@ class UpdateData
 
         GuidSet m_outOfRangeGUIDs;
         ByteBuffer m_blocks;
+        ByteBuffer m_blocksTransport;
         std::vector<size_t> m_blockEnds;                    // end of each block in m_blocks
         std::vector<bool> m_blockTransports;                // whether each block is of a transport
 

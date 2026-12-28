@@ -513,7 +513,7 @@ bool Map::Add(Player* player)
 
     UpdateData updateData;
     SendInitBeforeGrid(player, updateData);
-    SendInitInfiniteObjects(player, updateData);
+    SendInitInfiniteObjects(player, updateData); // TODO: split apart transports from this
 
     NGridType* grid = getNGrid(cell.GridX(), cell.GridY());
     player->GetViewPoint().Event_AddedToWorld(&(*grid)(cell.CellX(), cell.CellY()), &updateData);
@@ -2717,10 +2717,8 @@ void Map::SendObjectUpdates()
     }
 
     {
-        std::unordered_map<Object*, PlayerSet> visibilityAdded;
-        std::swap(visibilityAdded, m_visibilityAdded);
-        for (auto& visData : visibilityAdded)
-        {               
+        auto processVisibilityCreation = [&update_players](std::pair<Object* const, PlayerSet>& visData)
+        {
             for (Player* player : visData.second)
                 visData.first->BuildCreateDataForPlayer(player, update_players, false);
 
@@ -2738,6 +2736,21 @@ void Map::SendObjectUpdates()
             }
 
             visData.first->SetItsNewObject(false);
+        };
+
+        std::unordered_map<Object*, PlayerSet> visibilityAdded;
+        std::swap(visibilityAdded, m_visibilityAdded);
+        // transports must appear first
+        for (std::pair<Object* const, PlayerSet>& visData : visibilityAdded)
+        {
+            if (visData.first->GetObjectGuid().IsTransport() || visData.first->GetObjectGuid().IsMOTransport())
+                processVisibilityCreation(visData);
+        }
+
+        for (std::pair<Object* const, PlayerSet>& visData : visibilityAdded)
+        {
+            if (!visData.first->GetObjectGuid().IsTransport() && !visData.first->GetObjectGuid().IsMOTransport())
+                processVisibilityCreation(visData);
         }
     }
 

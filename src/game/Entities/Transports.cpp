@@ -198,7 +198,7 @@ bool Transport::Create(uint32 guidlow, uint32 mapid, float x, float y, float z, 
 
     SetName(goinfo->name);
 
-    GetVisibilityData().SetVisibilityDistanceOverride(VisibilityDistanceType::Infinite);
+    GetVisibilityData().SetVisibilityDistanceOverride(VisibilityDistanceType::Infinite); // TODO: Not infinite in tbc
 
     return true;
 }
