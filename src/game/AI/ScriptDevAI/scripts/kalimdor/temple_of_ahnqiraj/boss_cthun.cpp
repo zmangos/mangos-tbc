@@ -75,7 +75,7 @@ enum
     SPELL_DIGESTIVE_ACID_TELEPORT   = 26220,                // Stomach teleport spell
     SPELL_EXIT_STOMACH_EFFECT       = 26230,                // Complete the eject effect from the stomach towards a random location in the room
     SPELL_PORT_OUT_STOMACH_EFFECT   = 26648,                // used to kill players inside the stomach on evade
-    SPELL_DIGESTIVE_ACID            = 26476,                // damage spell - should be handled by the map
+    SPELL_DIGESTIVE_ACID            = 26476,                // damage spell, stacks as long as the player is in the stomach
     SPELL_EXIT_STOMACH              = 26221,                // Summon NPC 15800 that will handle the initial knockback outside the stomach through spell 26224 (EventAI)
 
     NPC_WORLD_TRIGGER               = 15384,
@@ -742,9 +742,25 @@ struct CThunMouthTentacle : public AuraScript
             if (Unit* target = aura->GetTarget())
             {
                 if (!apply)
-                    target->CastSpell(nullptr, SPELL_DIGESTIVE_ACID_TELEPORT, TRIGGERED_OLD_TRIGGERED);
+                {
+                    target->CastSpell(nullptr, SPELL_DIGESTIVE_ACID_TELEPORT, TRIGGERED_OLD_TRIGGERED); // TODO: Spell is only cast on player but pet should tp too
+                }
             }
         }
+    }
+};
+
+// 26479 - Digestive Acid
+struct DigestiveAcidScriptAfterTeleport : public SpellScript
+{
+    void OnEffectExecute(Spell* spell, SpellEffectIndex effIdx) const override
+    {
+        Unit* caster = spell->GetCaster(); // player
+        Unit* cthun = spell->GetUnitTarget(); // cthun
+        if (cthun == nullptr)
+            return;
+
+        cthun->CastSpell(caster, SPELL_DIGESTIVE_ACID, TRIGGERED_OLD_TRIGGERED);
     }
 };
 
@@ -876,6 +892,7 @@ void AddSC_boss_cthun()
     RegisterSpellScript<PeriodicSummonEyeTrigger>("spell_cthun_periodic_eye_trigger");
     RegisterSpellScript<PeriodicRotate>("spell_cthun_periodic_rotate");
     RegisterSpellScript<CThunMouthTentacle>("spell_cthun_mouth_tentacle");
+    RegisterSpellScript<DigestiveAcidScriptAfterTeleport>("spell_chtun_digestive_acid_script_after_teleport");
     RegisterSpellScript<DigestiveAcidPeriodic>("spell_cthun_digestive_acid_periodic");
     RegisterSpellScript<DespawnTentacles>("spell_despawn_tentacles");
     RegisterSpellScript<DespawnTentPort>("spell_despawn_tent_port");
