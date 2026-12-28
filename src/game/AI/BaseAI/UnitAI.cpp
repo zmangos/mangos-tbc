@@ -126,6 +126,8 @@ void UnitAI::EnterEvadeMode()
         else
             triggerHome = true;
     }
+    else
+        triggerHome = true;
 
     m_unit->TriggerEvadeEvents();
 
