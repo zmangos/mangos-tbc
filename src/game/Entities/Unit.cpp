@@ -1475,10 +1475,10 @@ void Unit::JustKilledCreature(Unit* killer, Creature* victim, Player* responsibl
     {
         if (victim->GetSpawnerGuid().IsCreature())
             if (Creature* pSummoner = victim->GetMap()->GetCreature(victim->GetSpawnerGuid()))
-                if (pSummoner->AI())
+                if (pSummoner->AI() && pSummoner->IsAlive())
                     pSummoner->AI()->SummonedCreatureJustDied(victim);
     }
-    else if (pOwner && pOwner->AI())
+    else if (pOwner && pOwner->AI() && pOwner->IsAlive())
         pOwner->AI()->SummonedCreatureJustDied(victim);
 
     // Inform Instance Data and Linking
