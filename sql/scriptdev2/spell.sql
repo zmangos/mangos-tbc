@@ -146,6 +146,7 @@ INSERT INTO spell_scripts(Id, ScriptName) VALUES
 (26399,'spell_despawn_tentacles'),
 (26404,'spell_despawn_tent_port'),
 (26476,'spell_cthun_digestive_acid_periodic'),
+(26479,'spell_chtun_digestive_acid_script_after_teleport'),
 (26584,'spell_summon_toxic_slime'),
 (26585,'spell_viscidus_despawn_adds'),
 (26591,'spell_teleport_image'),
