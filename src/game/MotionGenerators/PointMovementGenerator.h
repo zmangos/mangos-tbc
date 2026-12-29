@@ -38,6 +38,8 @@ class PointMovementGenerator : public MovementGenerator
 
         void UnitSpeedChanged() override { m_speedChanged = true; }
 
+        virtual bool IsRemovedOnCombatEnd() const override { return m_combatOnStart; }
+
         MovementGeneratorType GetMovementGeneratorType() const override { return POINT_MOTION_TYPE; }
 
     protected:
@@ -54,6 +56,7 @@ class PointMovementGenerator : public MovementGenerator
         bool m_speedChanged;
         ObjectGuid m_guid;
         uint32 m_relayId;
+        bool m_combatOnStart;
 };
 
 class RetreatMovementGenerator : public PointMovementGenerator

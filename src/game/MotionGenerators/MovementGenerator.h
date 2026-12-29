@@ -59,6 +59,8 @@ class MovementGenerator
         virtual bool IsReachable() const { return true; }
 
         virtual bool IsRemovedOnExpire() const { return false; }
+        virtual bool IsRemovedOnCombatEnd() const { return true; }
+        virtual bool RemovalTriggersExpire() const { return true; }
 
         // used for check from Update call is movegen still be active (top movement generator)
         // after some not safe for this calls

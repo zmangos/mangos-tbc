@@ -161,7 +161,8 @@ void MotionMaster::UpdateMotion(uint32 diff)
 
 void MotionMaster::DirectClean(bool reset, bool all)
 {
-    while (all ? !empty() : size() > 1)
+    // all clears everything, reset clears all combat movegens
+    while (all ? !empty() : (size() > 1 && top()->IsRemovedOnCombatEnd()))
     {
         MovementGenerator* curr = top();
         pop();
@@ -191,7 +192,8 @@ void MotionMaster::DelayedClean(bool reset, bool all)
     if (!m_expList)
         m_expList = new ExpireList();
 
-    while (all ? !empty() : size() > 1)
+    // all clears everything, reset clears all combat movegens
+    while (all ? !empty() : (size() > 1 && top()->IsRemovedOnCombatEnd()))
     {
         MovementGenerator* curr = top();
         pop();
@@ -208,13 +210,14 @@ void MotionMaster::DirectExpire(bool reset)
         return;
 
     MovementGenerator* curr = top();
-    bool onlyRemoveOne = false; // this is an ugly hack and is indicative of a need for a rework
-    if (curr->GetMovementGeneratorType() == EFFECT_MOTION_TYPE)
-        onlyRemoveOne = true;
+    bool triggerRecursiveExpire = true;
+    if (curr->RemovalTriggersExpire())
+        triggerRecursiveExpire = false;
+
     pop();
 
     // also drop stored under top() targeted motions
-    if (!onlyRemoveOne)
+    if (triggerRecursiveExpire)
     {
         while (!empty() && (top()->IsRemovedOnExpire()))
         {

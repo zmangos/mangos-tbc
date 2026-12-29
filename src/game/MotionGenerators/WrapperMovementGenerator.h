@@ -62,6 +62,8 @@ class EffectMovementGenerator : public AbstractWrapperMovementGenerator
 
         void UnitSpeedChanged() override {}
 
+        virtual bool RemovalTriggersExpire() const override { return false; }
+
         MovementGeneratorType GetMovementGeneratorType() const override { return EFFECT_MOTION_TYPE; }
 };
 

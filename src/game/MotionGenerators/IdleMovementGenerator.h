@@ -45,6 +45,8 @@ class DistractMovementGenerator : public IdleMovementGenerator
         void Reset(Unit& owner) override;
         bool Update(Unit& owner, const uint32& diff) override;
 
+        virtual bool RemovalTriggersExpire() const override { return false; }
+
         MovementGeneratorType GetMovementGeneratorType() const override { return DISTRACT_MOTION_TYPE; }
 
     private:

@@ -44,6 +44,7 @@ void PointMovementGenerator::Initialize(Unit& unit)
     Move(unit);
 
     m_speedChanged = false;
+    m_combatOnStart = unit.IsInCombat();
 }
 
 void PointMovementGenerator::Finalize(Unit& unit)
