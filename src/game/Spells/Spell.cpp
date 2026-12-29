@@ -1052,7 +1052,10 @@ void Spell::AddUnitTarget(Unit* target, uint8 effectMask, CheckException excepti
     }
 
     // Add target to list
-    m_UniqueTargetInfo.push_back(targetInfo);
+    if (targetGUID == m_targets.getUnitTargetGuid()) // spell 15735 vanilla, confirmed to put unit target first despite being in EFFECT_INDEX_1
+        m_UniqueTargetInfo.push_front(targetInfo);   // possible condition to be SPELL_ATTR_EX_TRACK_TARGET_IN_CHANNEL instead
+    else
+        m_UniqueTargetInfo.push_back(targetInfo);
 }
 
 void Spell::AddGOTarget(GameObject* target, uint8 effectMask)
