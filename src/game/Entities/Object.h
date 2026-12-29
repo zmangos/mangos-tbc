@@ -590,7 +590,7 @@ class Object
 
         virtual bool HasQuest(uint32 /* quest_id */) const { return false; }
         virtual bool HasInvolvedQuest(uint32 /* quest_id */) const { return false; }
-        void SetItsNewObject(bool enable) { m_itsNewObject = enable; }
+        virtual void SetItsNewObject(bool enable) { m_itsNewObject = enable; }
         bool ItsNewObject() const { return m_itsNewObject; }
 
         Loot* m_loot;
@@ -1219,6 +1219,8 @@ class WorldObject : public Object
 
         virtual uint32 GetRespawnDelay() const { return 0; }
 
+        void AddPacketAfterFirstVisibility(WorldPacket&& data);
+        void SetItsNewObject(bool state) override;
     protected:
         explicit WorldObject();
 
@@ -1250,6 +1252,8 @@ class WorldObject : public Object
         uint32 m_accumulatedUpdateDiff;
 
         ShortTimeTracker m_heartBeatTimer;
+
+        std::vector<WorldPacket> m_packetsAfterFirstVisiblity;
     private:
         Map* m_currMap;                                     // current object's Map location
 

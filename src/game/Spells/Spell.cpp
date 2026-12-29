@@ -4400,7 +4400,10 @@ void Spell::SendSpellStart() const
     if (castFlags & CAST_FLAG_AMMO)                         // projectile info
         WriteAmmoToPacket(data);
 
-    m_trueCaster->SendMessageToSet(data, true);
+    if (m_caster && m_caster->ItsNewObject() && IsSpellHaveEffect(m_spellInfo, SPELL_EFFECT_SPAWN))
+        m_caster->AddPacketAfterFirstVisibility(std::move(data));
+    else
+        m_trueCaster->SendMessageToSet(data, true);
 }
 
 void Spell::SendSpellGo()
@@ -4457,7 +4460,10 @@ void Spell::SendSpellGo()
     if (castFlags & CAST_FLAG_AMMO)                         // projectile info
         WriteAmmoToPacket(data);
 
-    m_trueCaster->SendMessageToSet(data, true);
+    if (m_caster && m_caster->ItsNewObject() && IsSpellHaveEffect(m_spellInfo, SPELL_EFFECT_SPAWN))
+        m_caster->AddPacketAfterFirstVisibility(std::move(data));
+    else
+        m_trueCaster->SendMessageToSet(data, true);
 }
 
 void Spell::WriteAmmoToPacket(WorldPacket& data) const

@@ -22725,6 +22725,8 @@ WorldPacket Player::BuildClientControlUpdate(Unit const* target, bool enabled)
 
 void Player::WriteViewChanges(Unit const& unit, UpdateData& updateData)
 {
+    for (WorldPacket& data : m_packetsAfterFirstVisiblity)
+        updateData.AddAfterCreatePacket(data);
     TakeControlAtCreation(unit, updateData);
     auto auraPackets = Player::BuildAurasForTarget(*this, unit);
     for (auto& auraPacket : auraPackets)

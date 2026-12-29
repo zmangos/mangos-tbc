@@ -1271,6 +1271,18 @@ bool WorldObject::HasStringId(uint32 stringId) const
     return m_stringIds.find(stringId) != m_stringIds.end();
 }
 
+void WorldObject::AddPacketAfterFirstVisibility(WorldPacket&& data)
+{
+    m_packetsAfterFirstVisiblity.emplace_back(std::move(data));
+}
+
+void WorldObject::SetItsNewObject(bool state)
+{
+    Object::SetItsNewObject(false);
+    if (!state)
+        m_packetsAfterFirstVisiblity.clear();
+}
+
 WorldObject::WorldObject() :
     m_inRemoveList(false), m_transport(nullptr), m_transportInfo(nullptr), m_isOnEventNotified(false),
     m_visibilityData(this), m_nextUpdateTime(0), m_accumulatedUpdateDiff(0), m_currMap(nullptr),
