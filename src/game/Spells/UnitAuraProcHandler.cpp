@@ -586,9 +586,10 @@ void Unit::ProcDamageAndSpellFor(ProcSystemArguments& argData, bool isVictim)
         // Attribute example - drain soul vanilla - third effect fails when not have talent but charge should drop
         if (useCharges && (procSuccess || triggeredByHolder->GetSpellProto()->HasAttribute(SPELL_ATTR_PROC_FAILURE_BURNS_CHARGE)) && anyAuraProc && !triggeredByHolder->IsDeleted())
         {
-            // If last charge dropped add spell to remove list
-            if (triggeredByHolder->DropAuraCharge())
-                RemoveSpellAuraHolder(triggeredByHolder);
+            if (!triggeredByHolder->HasAnyModifier()) // mods are removed elsewhere
+                // If last charge dropped add spell to remove list
+                if (triggeredByHolder->DropAuraCharge())
+                    RemoveSpellAuraHolder(triggeredByHolder);
         }
     }
 }
