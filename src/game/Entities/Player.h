@@ -1458,9 +1458,7 @@ class Player : public Unit
         void SendComboPoints() const;
 
         void SendMailResult(uint32 mailId, MailResponseType mailAction, MailResponseResult mailError, uint32 equipError = 0, uint32 item_guid = 0, uint32 item_count = 0) const;
-        void SendNewMail() const;
-        void UpdateNextMailTimeAndUnreads();
-        void AddNewMailDeliverTime(time_t deliver_time);
+        void SendNewMail(float delay) const;
 
         void RemoveMail(uint32 id);
 
@@ -1474,9 +1472,6 @@ class Player : public Unit
         /*********************************************************/
         /*** MAILED ITEMS SYSTEM ***/
         /*********************************************************/
-
-        uint8 unReadMails;
-        time_t m_nextMailDelivereTime;
 
         typedef std::unordered_map<uint32, Item*> ItemMap;
 

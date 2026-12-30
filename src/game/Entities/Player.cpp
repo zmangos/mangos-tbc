@@ -604,8 +604,6 @@ Player::Player(WorldSession* session): Unit(), m_taxiTracker(*this), m_mover(thi
     //////////////////// Rest System/////////////////////
 
     m_mailsUpdated = false;
-    unReadMails = 0;
-    m_nextMailDelivereTime = 0;
 
     m_resetTalentsCost = 0;
     m_resetTalentsTime = 0;
@@ -1408,16 +1406,6 @@ void Player::Update(const uint32 diff)
     // Update ticket squelch timer
     if (WorldSession* session = GetSession())
         session->m_ticketSquelchTimer.Update(diff);
-
-    // Undelivered mail
-    if (m_nextMailDelivereTime && m_nextMailDelivereTime <= time(nullptr))
-    {
-        SendNewMail();
-        ++unReadMails;
-
-        // It will be recalculate at mailbox open (for unReadMails important non-0 until mailbox open, it also will be recalculated)
-        m_nextMailDelivereTime = 0;
-    }
 
     // Update cinematic location
     if (m_cinematicMgr)
@@ -3313,50 +3301,12 @@ void Player::SendMailResult(uint32 mailId, MailResponseType mailAction, MailResp
     GetSession()->SendPacket(data);
 }
 
-void Player::SendNewMail() const
+void Player::SendNewMail(float delay) const
 {
     // deliver undelivered mail
     WorldPacket data(SMSG_RECEIVED_MAIL, 4);
-    data << (uint32) 0;
+    data << delay;
     GetSession()->SendPacket(data);
-}
-
-void Player::UpdateNextMailTimeAndUnreads()
-{
-    // calculate next delivery time (min. from non-delivered mails
-    // and recalculate unReadMail
-    time_t cTime = time(nullptr);
-    m_nextMailDelivereTime = 0;
-    unReadMails = 0;
-    for (PlayerMails::iterator itr = m_mail.begin(); itr != m_mail.end(); ++itr)
-    {
-        if ((*itr)->state == MAIL_STATE_DELETED)
-            continue;
-
-        if ((*itr)->deliver_time > cTime)
-        {
-            if (!m_nextMailDelivereTime || m_nextMailDelivereTime > (*itr)->deliver_time)
-                m_nextMailDelivereTime = (*itr)->deliver_time;
-        }
-        else if (((*itr)->checked & MAIL_CHECK_MASK_READ) == 0)
-            ++unReadMails;
-    }
-}
-
-void Player::AddNewMailDeliverTime(time_t deliver_time)
-{
-    if (deliver_time <= time(nullptr))                         // ready now
-    {
-        ++unReadMails;
-        // a client on a loading screen asks for the next mail time once it enters the world
-        if (IsInWorld())
-            SendNewMail();
-    }
-    else                                                    // not ready and no have ready mails
-    {
-        if (!m_nextMailDelivereTime || m_nextMailDelivereTime > deliver_time)
-            m_nextMailDelivereTime =  deliver_time;
-    }
 }
 
 static inline bool IsUnlearnSpellsPacketNeededForSpell(uint32 spellId)
@@ -15539,7 +15489,6 @@ bool Player::LoadFromDB(ObjectGuid guid, SqlQueryHolder* holder)
     // Mail
     _LoadMails(holder->GetResult(PLAYER_LOGIN_QUERY_LOADMAILS));
     _LoadMailedItems(holder->GetResult(PLAYER_LOGIN_QUERY_LOADMAILEDITEMS));
-    UpdateNextMailTimeAndUnreads();
 
     _LoadSpells(holder->GetResult(PLAYER_LOGIN_QUERY_LOADSPELLS));
 

@@ -333,8 +333,6 @@ void WorldSession::HandleMailMarkAsRead(WorldPacket& recv_data)
     if (!m || m->state == MAIL_STATE_DELETED || (m->checked & MAIL_CHECK_MASK_READ))
         return;
 
-    if (pl->unReadMails)
-        --pl->unReadMails;
     m->checked = m->checked | MAIL_CHECK_MASK_READ;
     pl->m_mailsUpdated = true;
     m->state = MAIL_STATE_CHANGED;
@@ -372,7 +370,6 @@ void WorldSession::HandleMailDelete(WorldPacket& recv_data)
         }
 
         m->state = MAIL_STATE_DELETED;
-        pl->UpdateNextMailTimeAndUnreads();
     }
     pl->SendMailResult(mailId, MAIL_DELETED, MAIL_OK);
 }
@@ -412,7 +409,6 @@ void WorldSession::HandleMailReturnToSender(WorldPacket& recv_data)
     CharacterDatabase.PExecute("DELETE FROM mail_items WHERE mail_id = '%u'", mailId);
     CharacterDatabase.CommitTransaction();
     pl->RemoveMail(mailId);
-    pl->UpdateNextMailTimeAndUnreads();
 
     // send back only to existing players and simple drop for other cases
     if (m->messageType == MAIL_NORMAL && m->sender)
@@ -673,9 +669,6 @@ void WorldSession::HandleGetMailList(WorldPacket& recv_data)
 
     data.put<uint8>(0, uint8(mailsCount));                  // set real send mails to client
     SendPacket(data);
-
-    // recalculate m_nextMailDelivereTime and unReadMails
-    _player->UpdateNextMailTimeAndUnreads();
 }
 
 /**
@@ -783,47 +776,53 @@ void WorldSession::HandleQueryNextMailTime(WorldPacket& /**recv_data*/)
 {
     WorldPacket data(MSG_QUERY_NEXT_MAIL_TIME, 8);
 
-    if (_player->unReadMails > 0)
-    {
-        data << uint32(0);                                  // time left
-        data << uint32(0);                                  // count
+    data << float(0);                                  // time left
+    data << uint32(0);                                  // count
 
-        uint32 count = 0;
-        time_t now = time(nullptr);
-        for (PlayerMails::iterator itr = _player->GetMailBegin(); itr != _player->GetMailEnd(); ++itr)
-        {
-            Mail* m = (*itr);
+    uint32 count = 0;
+    time_t now = time(nullptr);
+    float timeLeft = 0;
+    for (PlayerMails::iterator itr = _player->GetMailBegin(); itr != _player->GetMailEnd(); ++itr)
+    {
+        Mail* m = (*itr);
             // must be not checked yet
-            if (m->checked & MAIL_CHECK_MASK_READ)
-                continue;
+        if (m->checked & MAIL_CHECK_MASK_READ)
+            continue;
 
             // and already delivered
-            if (now < m->deliver_time)
-                continue;
+        if (now < m->deliver_time)
+            continue;
 
             // and not deleted
-            if (m->state == MAIL_STATE_DELETED)
-                continue;
+        if (m->state == MAIL_STATE_DELETED)
+            continue;
 
-            HighGuid guidType = m->messageType == MAIL_CREATURE ? HIGHGUID_UNIT : HIGHGUID_PLAYER;
+        HighGuid guidType = m->messageType == MAIL_CREATURE ? HIGHGUID_UNIT : HIGHGUID_PLAYER;
 
-            data << ObjectGuid(guidType, m->sender);     // sender guid
-            data << static_cast<uint32>(m->sender);      // sender id
-            data << static_cast<uint32>(m->messageType); // message type
+        data << ObjectGuid(guidType, m->sender);     // sender guid
+        data << static_cast<uint32>(m->sender);      // sender id
+        data << static_cast<uint32>(m->messageType); // message type
 
-            data << uint32(m->stationery);
-            data << float(m->deliver_time - time(nullptr)); // delay hiding the sender (hide sender when hovering mail icon)
+        data << uint32(m->stationery);
+        int64 itemTimeLeft = int64(m->deliver_time) - time(nullptr);
+        if (itemTimeLeft > 0 && itemTimeLeft < timeLeft)
+            timeLeft = itemTimeLeft; // after subtraction should be safe to truncate to float
 
-            ++count;
-            if (count == 3)                              // do not display more than 3 mails
-                break;
-        }
+        data << float(itemTimeLeft); // delay hiding the sender (hide sender when hovering mail icon)
+
+        ++count;
+        if (count == 3)                              // do not display more than 3 mails
+            break;
+    }
+    if (count > 0)
+    {
+        data.put<float>(0, timeLeft);
         data.put<uint32>(4, count);
     }
     else
     {
-        data << float(-DAY);
-        data << uint32(0x00000000);
+        data.put<float>(0, float(-DAY));
+        data.put<uint32>(4, 0);
     }
     SendPacket(data);
 }

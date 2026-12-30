@@ -262,7 +262,7 @@ void MailDraft::SendReturnToSender(uint32 sender_acc, ObjectGuid sender_guid, Ob
  * @param checked              The mask used to specify the mail.
  * @param deliver_delay        The delay after which the mail is delivered in seconds
  */
-void MailDraft::SendMailTo(MailReceiver const& receiver, MailSender const& sender, MailCheckMask checked, uint32 deliver_delay)
+void MailDraft::SendMailTo(MailReceiver const& receiver, MailSender const& sender, MailCheckMask checked, uint32 deliver_delay, bool notify)
 {
     Player* pReceiver = receiver.GetPlayer();               // can be nullptr
 
@@ -330,8 +330,6 @@ void MailDraft::SendMailTo(MailReceiver const& receiver, MailSender const& sende
     // For online receiver update in game mail status and data
     if (pReceiver)
     {
-        pReceiver->AddNewMailDeliverTime(deliver_time);
-
         Mail* m = new Mail;
         m->messageID = mailId;
         m->mailTemplateId = GetMailTemplateId();
@@ -362,6 +360,9 @@ void MailDraft::SendMailTo(MailReceiver const& receiver, MailSender const& sende
             for (auto& m_item : m_items)
                 pReceiver->AddMItem(m_item.second);
         }
+
+        if (notify)
+            pReceiver->SendNewMail(deliver_delay);
     }
     else if (!m_items.empty())
         deleteIncludedItems();

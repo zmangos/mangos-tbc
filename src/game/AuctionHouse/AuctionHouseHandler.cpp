@@ -159,7 +159,7 @@ void WorldSession::SendAuctionOutbiddedMail(AuctionEntry* auction, uint32 oldBid
 
         MailDraft(msgAuctionOutbiddedSubject.str())
         .SetMoney(oldBid)
-        .SendMailTo(MailReceiver(oldBidder, oldBidder_guid), auction, MAIL_CHECK_MASK_COPIED);
+        .SendMailTo(MailReceiver(oldBidder, oldBidder_guid), auction, MAIL_CHECK_MASK_COPIED, 0, false);
     }
 }
 
@@ -184,7 +184,7 @@ void WorldSession::SendAuctionCancelledToBidderMail(AuctionEntry* auction)
 
         MailDraft(msgAuctionCancelledSubject.str())
         .SetMoney(auction->bid)
-        .SendMailTo(MailReceiver(bidder, bidder_guid), auction, MAIL_CHECK_MASK_COPIED);
+        .SendMailTo(MailReceiver(bidder, bidder_guid), auction, MAIL_CHECK_MASK_COPIED, 0, false);
     }
 }
 
@@ -454,7 +454,7 @@ void WorldSession::HandleAuctionRemoveItem(WorldPacket& recv_data)
     // item will deleted or added to received mail list
     MailDraft(msgAuctionCanceledOwner.str())
     .AddItem(pItem)
-    .SendMailTo(pl, auction, MAIL_CHECK_MASK_COPIED);
+    .SendMailTo(pl, auction, MAIL_CHECK_MASK_COPIED, 0, false);
 
     // inform player, that auction is removed
     SendAuctionCommandResult(auction, AUCTION_REMOVED, AUCTION_OK);
