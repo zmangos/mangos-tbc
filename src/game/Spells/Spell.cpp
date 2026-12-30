@@ -4911,33 +4911,32 @@ void Spell::TakePower()
 
 void Spell::TakeAmmo() const
 {
-    // SPELL_DAMAGE_CLASS_RANGED alone does not imply use of the ranged weapon (e.g. Blind)
-    if (m_attackType == RANGED_ATTACK && IsRangedSpell() && m_caster->IsPlayer())
-    {
-        Player* player = static_cast<Player*>(m_caster);
-        Item* pItem = player->GetWeaponForAttack(RANGED_ATTACK, true, false);
+    if (!IsSpellRequiringAmmo() || !m_caster->IsPlayer())
+        return;
+
+    Player* player = static_cast<Player*>(m_caster);
+    Item* pItem = player->GetWeaponForAttack(RANGED_ATTACK, true, false);
 
         // wands don't have ammo
-        if (!pItem || pItem->GetProto()->SubClass == ITEM_SUBCLASS_WEAPON_WAND)
-            return;
+    if (!pItem || pItem->GetProto()->SubClass == ITEM_SUBCLASS_WEAPON_WAND)
+        return;
 
-        if (pItem->GetProto()->InventoryType == INVTYPE_THROWN)
+    if (pItem->GetProto()->InventoryType == INVTYPE_THROWN)
+    {
+        if (pItem->GetMaxStackCount() == 1)
         {
-            if (pItem->GetMaxStackCount() == 1)
-            {
-                // decrease durability for non-stackable throw weapon
-                player->DurabilityPointLossForEquipSlot(EQUIPMENT_SLOT_RANGED);
-            }
-            else
-            {
-                // decrease items amount for stackable throw weapon
-                uint32 count = 1;
-                player->DestroyItemCount(*pItem, count, true);
-            }
+            // decrease durability for non-stackable throw weapon
+            player->DurabilityPointLossForEquipSlot(EQUIPMENT_SLOT_RANGED);
         }
-        else if (uint32 ammo = player->GetUInt32Value(PLAYER_AMMO_ID))
-            player->DestroyItemCount(ammo, 1, true);
+        else
+        {
+            // decrease items amount for stackable throw weapon
+            uint32 count = 1;
+            player->DestroyItemCount(*pItem, count, true);
+        }
     }
+    else if (uint32 ammo = player->GetUInt32Value(PLAYER_AMMO_ID))
+        player->DestroyItemCount(ammo, 1, true);
 }
 
 
