@@ -6909,8 +6909,11 @@ void Spell::EffectActivateObject(SpellEffectIndex effIdx)
                         case 24790: npcEntry = 15305;                 break;
                     }
 
-                    gameObjTarget->SummonCreature(npcEntry, gameObjTarget->GetPositionX(), gameObjTarget->GetPositionY(), gameObjTarget->GetPositionZ(), gameObjTarget->GetAngle(m_caster), TEMPSPAWN_TIMED_OOC_OR_DEAD_DESPAWN, MINUTE * IN_MILLISECONDS);
+                    // TODO: Meant to be spawned as fixed spawn group
+                    Creature* creature = gameObjTarget->SummonCreature(npcEntry, gameObjTarget->GetPositionX(), gameObjTarget->GetPositionY(), gameObjTarget->GetPositionZ(), gameObjTarget->GetAngle(m_caster), TEMPSPAWN_TIMED_OOC_OR_DEAD_DESPAWN, MINUTE * IN_MILLISECONDS);
                     gameObjTarget->SetLootState(GO_JUST_DEACTIVATED);
+                    if (creature && creature->AI())
+                        creature->AI()->SendAIEvent(AI_EVENT_CUSTOM_EVENTAI_A, m_caster, creature);
                     break;
                 }
                 case 40632:         // Summon Gezzarak the Huntress
