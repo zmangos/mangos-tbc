@@ -135,7 +135,7 @@ SpellEffectInfo SpellEffectInfoTable[MAX_SPELL_EFFECTS] =
     /*[4]*/      { "SPELL_EFFECT_PORTAL_TELEPORT",              TARGET_TYPE_UNKNOWN,        TARGET_NONE },
     /*[5]*/      { "SPELL_EFFECT_TELEPORT_UNITS",               TARGET_TYPE_UNIT_DEST,      TARGET_NONE },
     /*[6]*/      { "SPELL_EFFECT_APPLY_AURA",                   TARGET_TYPE_UNIT,           TARGET_UNIT_CASTER },
-    /*[7]*/      { "SPELL_EFFECT_ENVIRONMENTAL_DAMAGE",         TARGET_TYPE_NONE,           TARGET_NONE }, // none is a hack - should be unit - GO casting
+    /*[7]*/      { "SPELL_EFFECT_ENVIRONMENTAL_DAMAGE",         TARGET_TYPE_UNIT,           TARGET_NONE },
     /*[8]*/      { "SPELL_EFFECT_POWER_DRAIN",                  TARGET_TYPE_UNIT,           TARGET_NONE },
     /*[9]*/      { "SPELL_EFFECT_HEALTH_LEECH",                 TARGET_TYPE_UNIT,           TARGET_NONE },
     /*[10]*/     { "SPELL_EFFECT_HEAL",                         TARGET_TYPE_UNIT,           TARGET_NONE },
