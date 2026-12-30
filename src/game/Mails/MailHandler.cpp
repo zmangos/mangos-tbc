@@ -788,7 +788,7 @@ void WorldSession::HandleQueryNextMailTime(WorldPacket& /**recv_data*/)
 
     if (_player->unReadMails > 0)
     {
-        data << uint32(0);                                  // float
+        data << uint32(0);                                  // time left
         data << uint32(0);                                  // count
 
         uint32 count = 0;
@@ -815,7 +815,7 @@ void WorldSession::HandleQueryNextMailTime(WorldPacket& /**recv_data*/)
             data << static_cast<uint32>(m->messageType); // message type
 
             data << uint32(m->stationery);
-            data << float(0);                            // delay hiding the sender (hide sender when hovering mail icon)
+            data << float(m->deliver_time - time(nullptr)); // delay hiding the sender (hide sender when hovering mail icon)
 
             ++count;
             if (count == 3)                              // do not display more than 3 mails
@@ -825,7 +825,7 @@ void WorldSession::HandleQueryNextMailTime(WorldPacket& /**recv_data*/)
     }
     else
     {
-        data << float(-86400);
+        data << float(-DAY);
         data << uint32(0x00000000);
     }
     SendPacket(data);
