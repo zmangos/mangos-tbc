@@ -47,10 +47,10 @@ int CreatureEventAI::Permissible(const Creature* creature)
     if (creature->GetAIName() == "EventAI")
         return PERMIT_BASE_SPECIAL;
 
-    if (creature->IsNoAggroOnSight() || creature->IsNeutralToAll())
+    if (creature->IsNoAggroOnSight() || !creature->IsHostileToNoone())
         return PERMIT_BASE_REACTIVE;
 
-    if (!creature->IsNoAggroOnSight() && !creature->IsNeutralToAll())
+    if (!creature->IsNoAggroOnSight() && creature->IsHostileToNoone())
         return PERMIT_BASE_PROACTIVE;
 
     return PERMIT_BASE_NO;

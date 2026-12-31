@@ -1195,7 +1195,7 @@ bool Unit::CanAssistSpell(Unit const* target, SpellEntry const* spellInfo) const
 /// This function is not intented to have client-side counterpart by original design.
 /// Typically used in AIs in MoveInLineOfSight
 /////////////////////////////////////////////////
-bool Unit::CanAttackOnSight(Unit const* target) const
+bool Unit::CanAttackOnSight(Unit const* target, bool helpCheck) const
 {
     MANGOS_ASSERT(target)
 
@@ -1212,7 +1212,14 @@ bool Unit::CanAttackOnSight(Unit const* target) const
     if (target->GetTypeId() == TYPEID_UNIT && static_cast<Creature const*>(target)->IsPet() && static_cast<Pet const*>(target)->HasActionsDisabled())
         return false;
 
-    return (CanAttack(target) && IsEnemy(target));
+    if (CanAttack(target))
+    {
+        if (helpCheck)
+            return !IsFriend(target);
+        else
+            return IsEnemy(target);
+    }
+    return false;
 }
 
 /////////////////////////////////////////////////

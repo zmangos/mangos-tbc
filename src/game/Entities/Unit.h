@@ -1416,6 +1416,7 @@ class Unit : public WorldObject
         FactionTemplateEntry const* GetFactionTemplateEntry() const;
         void RestoreOriginalFaction();
         bool IsNeutralToAll() const;
+        bool IsHostileToNoone() const;
         bool IsContestedGuard() const
         {
             if (FactionTemplateEntry const* entry = GetFactionTemplateEntry())
@@ -1460,7 +1461,7 @@ class Unit : public WorldObject
         virtual bool CanAttackSpell(Unit const* target, SpellEntry const* spellInfo = nullptr, bool isAOE = false) const override;
         virtual bool CanAssistSpell(Unit const* target, SpellEntry const* spellInfo = nullptr) const override;
 
-        bool CanAttackOnSight(Unit const* target) const; // Used in MoveInLineOfSight checks
+        bool CanAttackOnSight(Unit const* target, bool helpCheck = false) const; // Used in MoveInLineOfSight checks
         bool CanAttackInCombat(Unit const* target, bool ignoreFlagsSource, bool ignoreFlagsTarget) const;
         bool CanAttackServerside(Unit const* unit, bool ignoreFlagsSource, bool ignoreFlagsTarget) const;
         bool CanAssistInCombatAgainst(Unit const* who, Unit const* enemy) const;
