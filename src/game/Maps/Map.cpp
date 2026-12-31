@@ -520,7 +520,7 @@ bool Map::Add(Player* player)
 
     UpdateData updateData;
     SendInitBeforeGrid(player, updateData);
-    SendInitInfiniteObjects(player, updateData); // TODO: split apart transports from this
+    SendInitInfiniteObjects(player, updateData);
 
     NGridType* grid = getNGrid(cell.GridX(), cell.GridY());
     player->GetViewPoint().Event_AddedToWorld(&(*grid)(cell.CellX(), cell.CellY()), &updateData);
