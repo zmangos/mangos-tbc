@@ -2712,7 +2712,6 @@ void WorldObject::UpdateVisibility(UpdateDataMapType& update_players)
     WorldObjectCreateAccumulator notifier(*this);
     Cell::VisitWorldObjects(this, notifier, GetVisibilityData().GetVisibilityDistance());
     GetMap()->AddCreateAtClientObjects(notifier.i_playerSet, this);
-    ClearUpdateMask(false);
 }
 
 bool WorldObject::IsControlledByPlayer() const
