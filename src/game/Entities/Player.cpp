@@ -20322,6 +20322,7 @@ void Player::UpdateEverything()
         return;
 
     UpdateData updateData;
+    BuildForcedValuesUpdateBlockForPlayer(updateData, this);
     for (const auto guid : m_clientGUIDs)
         if (WorldObject* obj = GetMap()->GetWorldObject(guid))
             obj->BuildForcedValuesUpdateBlockForPlayer(updateData, this);
