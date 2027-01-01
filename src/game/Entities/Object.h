@@ -386,7 +386,7 @@ class Object
         virtual void AddToClientUpdateList();
         virtual void RemoveFromClientUpdateList();
         virtual void UpdateVisibility(UpdateDataMapType& update_players) = 0;
-        virtual void BuildUpdateData(UpdateDataMapType& update_players) = 0;
+        virtual void BuildUpdateData(UpdateDataMapType& update_players, std::unordered_map<Player*, std::set<ObjectGuid>>& data) = 0;
         void MarkForClientUpdate();
         void SendForcedObjectUpdate();
 
@@ -1110,7 +1110,7 @@ class WorldObject : public Object
 
         void AddToClientUpdateList() override;
         void RemoveFromClientUpdateList() override;
-        void BuildUpdateData(UpdateDataMapType&) override;
+        void BuildUpdateData(UpdateDataMapType&, std::unordered_map<Player*, std::set<ObjectGuid>>& data) override;
         void UpdateVisibility(UpdateDataMapType& update_players) override;
         
         static Creature* SummonCreature(TempSpawnSettings settings, Map* map);

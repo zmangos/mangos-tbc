@@ -374,7 +374,7 @@ class Item : public Object
 
         void AddToClientUpdateList() override;
         void RemoveFromClientUpdateList() override;
-        void BuildUpdateData(UpdateDataMapType& update_players) override;
+        void BuildUpdateData(UpdateDataMapType& update_players, std::unordered_map<Player*, std::set<ObjectGuid>>& data) override;
         void UpdateVisibility(UpdateDataMapType& update_players) override;
 
         bool IsUsedInSpell() const { return m_usedInSpell; }

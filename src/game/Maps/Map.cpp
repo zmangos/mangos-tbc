@@ -2774,18 +2774,23 @@ void Map::SendObjectUpdates()
 
     UpdateVisibility(update_players); // update visibility first so that clientIAmAt is up to date
 
+    std::unordered_map<Player*, std::set<ObjectGuid>> visitedObjectsForPlayer;
     while (!m_objectsToClientUpdate.empty())
     {
         Object* obj = *m_objectsToClientUpdate.begin();
         m_objectsToClientUpdate.erase(m_objectsToClientUpdate.begin());
-        obj->BuildUpdateData(update_players);
+        obj->BuildUpdateData(update_players, visitedObjectsForPlayer);
     }
 
     {
-        auto processVisibilityCreation = [&update_players](std::pair<Object* const, PlayerSet>& visData)
+        auto processVisibilityCreation = [&update_players, &visitedObjectsForPlayer](std::pair<Object* const, PlayerSet>& visData)
         {
             for (Player* player : visData.second)
+            {
+                MANGOS_ASSERT(visitedObjectsForPlayer[player].find(visData.first->GetObjectGuid()) == visitedObjectsForPlayer[player].end());
+                visitedObjectsForPlayer[player].insert(visData.first->GetObjectGuid());
                 visData.first->BuildCreateDataForPlayer(player, update_players, false);
+            }
 
             if (!visData.second.empty() && visData.first->IsUnit())
             {
@@ -2823,7 +2828,10 @@ void Map::SendObjectUpdates()
             for (ObjectGuid clientImAt : removeObj.first)
             {
                 if (Player* player = GetPlayer(clientImAt))
+                {
+                    MANGOS_ASSERT(visitedObjectsForPlayer[player].find(removeObj.second) == visitedObjectsForPlayer[player].end());
                     Object::BuildOutOfRangeDataForPlayer(player, update_players, removeObj.second);
+                }
             }
         }
     }

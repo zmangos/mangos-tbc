@@ -137,7 +137,8 @@ void Object::SendForcedObjectUpdate()
 
     UpdateDataMapType update_players;
 
-    BuildUpdateData(update_players);
+    std::unordered_map<Player*, std::set<ObjectGuid>> data;
+    BuildUpdateData(update_players, data);
     RemoveFromClientUpdateList();
 
     // here we allocate a std::vector with a size of 0x10000
@@ -2653,13 +2654,17 @@ struct WorldObjectCreateAccumulator
     template<class SKIP> void Visit(GridRefManager<SKIP>&) {}
 };
 
-void WorldObject::BuildUpdateData(UpdateDataMapType& update_players)
+void WorldObject::BuildUpdateData(UpdateDataMapType& update_players, std::unordered_map<Player*, std::set<ObjectGuid>>& data)
 {
     if (ItsNewObject())
         GetMap()->AddCameraToWorld(this);
 
     if (IsPlayer())
+    {
+        MANGOS_ASSERT(data[(Player*)this].find(GetObjectGuid()) == data[(Player*)this].end());
+        data[(Player*)this].insert(GetObjectGuid());
         BuildUpdateDataForPlayer((Player*)this, update_players);
+    }
 
     if (!ItsNewObject())
     {
@@ -2667,7 +2672,11 @@ void WorldObject::BuildUpdateData(UpdateDataMapType& update_players)
         {
             if (Player* player = GetMap()->GetPlayer(iter))
                 if (player != this && player->HasAtClient(this))
+                {
+                    MANGOS_ASSERT(data[player].find(GetObjectGuid()) == data[player].end());
+                    data[player].insert(GetObjectGuid());
                     BuildUpdateDataForPlayer(player, update_players);
+                }
         }
     }
     else

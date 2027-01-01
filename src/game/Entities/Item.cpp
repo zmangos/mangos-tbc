@@ -1157,7 +1157,7 @@ void Item::RemoveFromClientUpdateList()
         pl->GetMap()->RemoveUpdateObject(this);
 }
 
-void Item::BuildUpdateData(UpdateDataMapType& update_players)
+void Item::BuildUpdateData(UpdateDataMapType& update_players, std::unordered_map<Player*, std::set<ObjectGuid>>& data)
 {
     if (Player* pl = GetOwner())
     {
